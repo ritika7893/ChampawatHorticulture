@@ -1,8 +1,8 @@
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.http import JsonResponse
-from .models import BillingItem, BillingReport, RegUser,CenterComponentDetail,Scheme,ComponentInvestment,BeneficiaryRegistration,VikasKhandVidhanSabha,DemandGeneration,DemandByCenter,NurseryFinancial,NurseryPhysicalRecipient,NurseryPhysical
-from .serializers import BillingReportUpdateSerializer,BillingItemSerializer, BillingItemUpdateSerializer, BillingReportSerializer,CenterComponentDetailSerializer,NurseryFinancialSerializer,SchemeSerializer,RegUserPasswordUpdateSerializer,NurseryPhysicalSerializer, NurseryPhysicalRecipientSerializer,DemandGenerationSerializer,DemandByCenterSerializer,CenterLookupSerializer,BeneficiaryRegistrationSerializer,ComponentInvestmentSerializer,BillingItemMultiUserSerializer
+from .models import YojanaBudgetReport,BillingReportComponentPageno,BillingItem, BillingReport, RegUser,CenterComponentDetail,Scheme,ComponentInvestment,BeneficiaryRegistration,VikasKhandVidhanSabha,DemandGeneration,DemandByCenter,NurseryFinancial,NurseryPhysicalRecipient,NurseryPhysical
+from .serializers import YojanaBudgetReportSerializer,BillingReportComponentPagenoSerializer,BillingReportUpdateSerializer,BillingItemSerializer, BillingItemUpdateSerializer, BillingReportSerializer,CenterComponentDetailSerializer,NurseryFinancialSerializer,SchemeSerializer,RegUserPasswordUpdateSerializer,NurseryPhysicalSerializer, NurseryPhysicalRecipientSerializer,DemandGenerationSerializer,DemandByCenterSerializer,CenterLookupSerializer,BeneficiaryRegistrationSerializer,ComponentInvestmentSerializer,BillingItemMultiUserSerializer
 from django.contrib.auth.hashers import check_password
 import pandas as pd
 import requests
@@ -4623,6 +4623,561 @@ class AllKisanApplicationsAPIView(APIView):
                 "status": True,
                 "message": "All application data fetched successfully.",
                 "data": data
+            },
+            status=status.HTTP_200_OK
+        )
+        
+        
+class BillingReportComponentPagenoAPIView(APIView):
+
+    # GET
+    def get(self, request, pk=None):
+
+        if pk:
+            try:
+                obj = BillingReportComponentPageno.objects.get(pk=pk)
+            except BillingReportComponentPageno.DoesNotExist:
+                return Response(
+                    {"error": "Record not found"},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            serializer = BillingReportComponentPagenoSerializer(obj)
+            return Response(serializer.data)
+
+        objects = BillingReportComponentPageno.objects.all().order_by("-id")
+        serializer = BillingReportComponentPagenoSerializer(
+            objects,
+            many=True
+        )
+
+        return Response(serializer.data)
+
+    # POST
+    def post(self, request):
+
+        serializer = BillingReportComponentPagenoSerializer(
+            data=request.data
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+
+            return Response(
+                serializer.data,
+                status=status.HTTP_201_CREATED
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # PUT
+    def put(self, request, pk=None):
+
+        if not pk:
+            return Response(
+                {"error": "ID is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            obj = BillingReportComponentPageno.objects.get(pk=pk)
+        except BillingReportComponentPageno.DoesNotExist:
+            return Response(
+                {"error": "Record not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = BillingReportComponentPagenoSerializer(
+            obj,
+            data=request.data
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+
+            return Response(serializer.data)
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+        
+from .models import (
+    FencingKisanPersonalDetails,
+    FencingExpenseDetails
+)
+
+from .serializers import (
+    FencingKisanPersonalDetailsSerializer,
+    FencingExpenseDetailsSerializer
+)
+
+
+class FencingKisanDetailsAPIView(APIView):
+
+    # ==========================================================
+    # POST
+    # ==========================================================
+
+    def post(self, request):
+
+        full_name = request.data.get("full_name")
+        mob = request.data.get("mob")
+        center_name = request.data.get("center_name")
+
+        if not full_name or not mob or not center_name:
+            return Response(
+                {
+                    "error": "full_name, mob and center_name are required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        with transaction.atomic():
+
+            personal = FencingKisanPersonalDetails.objects.create(
+                full_name=full_name,
+                mob=mob,
+                center_name=center_name
+            )
+
+            expense = FencingExpenseDetails.objects.filter(
+                form_id=personal.form_id
+            ).first()
+
+        return Response(
+            {
+                "message": "Fencing Kisan application created successfully.",
+                "form_id": personal.form_id,
+                "personal_details":
+                    FencingKisanPersonalDetailsSerializer(
+                        personal,
+                        context={"request": request}
+                    ).data,
+                "expense_details":
+                    FencingExpenseDetailsSerializer(
+                        expense
+                    ).data if expense else None
+            },
+            status=status.HTTP_201_CREATED
+        )
+
+    # ==========================================================
+    # GET
+    # ==========================================================
+
+    def get(self, request):
+
+        form_id = request.query_params.get("form_id")
+        center_name = request.query_params.get("center_name")
+    
+        # ------------------------------------------------------
+        # GET SINGLE BY FORM ID
+        # ------------------------------------------------------
+    
+        if form_id:
+    
+            personal = FencingKisanPersonalDetails.objects.filter(
+                form_id=form_id,
+                center_name=center_name
+            ).first()
+    
+            expense = FencingExpenseDetails.objects.filter(
+                form_id=form_id
+            ).first()
+    
+            if not personal and not expense:
+                return Response(
+                    {
+                        "error": "Fencing Kisan application not found."
+                    },
+                    status=status.HTTP_404_NOT_FOUND
+                )
+    
+            personal_data = None
+            expense_data = None
+    
+            if personal:
+                personal_data = FencingKisanPersonalDetailsSerializer(
+                    personal,
+                    context={"request": request}
+                ).data
+    
+            if expense:
+                expense_data = FencingExpenseDetailsSerializer(
+                    expense
+                ).data
+    
+            return Response(
+                {
+                    "form_id": form_id,
+                    "center_name": center_name,
+                    "personal_details": personal_data,
+                    "expense_details": expense_data
+                },
+                status=status.HTTP_200_OK
+            )
+    
+        # ------------------------------------------------------
+        # GET ALL / FILTER BY CENTER
+        # ------------------------------------------------------
+    
+        queryset = FencingKisanPersonalDetails.objects.all()
+    
+        if center_name:
+            queryset = queryset.filter(
+                center_name=center_name
+            )
+    
+        personal_records = queryset.order_by("-id")
+    
+        response_data = []
+    
+        for personal in personal_records:
+    
+            expense = FencingExpenseDetails.objects.filter(
+                form_id=personal.form_id
+            ).first()
+    
+            response_data.append(
+                {
+                    "form_id": personal.form_id,
+    
+                    "personal_details":
+                        FencingKisanPersonalDetailsSerializer(
+                            personal,
+                            context={"request": request}
+                        ).data,
+    
+                    "expense_details":
+                        FencingExpenseDetailsSerializer(
+                            expense
+                        ).data if expense else None
+                }
+            )
+    
+        return Response(
+            response_data,
+            status=status.HTTP_200_OK
+        )
+
+    # ==========================================================
+    # PUT
+    # ==========================================================
+
+    def put(self, request):
+
+        form_id = request.data.get("form_id")
+
+        if not form_id:
+
+            return Response(
+                {
+                    "error": "form_id is required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        personal = FencingKisanPersonalDetails.objects.filter(
+            form_id=form_id
+        ).first()
+
+        if not personal:
+
+            return Response(
+                {
+                    "error": "Fencing Kisan application not found."
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        expense = FencingExpenseDetails.objects.filter(
+            form_id=form_id
+        ).first()
+
+        # Safety for old records
+        if not expense:
+
+            expense = FencingExpenseDetails.objects.create(
+                form_id=form_id
+            )
+
+        with transaction.atomic():
+
+            # --------------------------------------------------
+            # UPDATE PERSONAL TABLE
+            # --------------------------------------------------
+
+            personal_serializer = (
+                FencingKisanPersonalDetailsSerializer(
+                    personal,
+                    data=request.data,
+                    partial=True,
+                    context={"request": request}
+                )
+            )
+
+            personal_serializer.is_valid(
+                raise_exception=True
+            )
+
+            personal_serializer.save()
+
+            # --------------------------------------------------
+            # UPDATE EXPENSE TABLE
+            # --------------------------------------------------
+
+            expense_serializer = (
+                FencingExpenseDetailsSerializer(
+                    expense,
+                    data=request.data,
+                    partial=True
+                )
+            )
+
+            expense_serializer.is_valid(
+                raise_exception=True
+            )
+
+            expense_serializer.save()
+
+        return Response(
+            {
+                "message": "Fencing Kisan application updated successfully.",
+                "form_id": form_id,
+
+                "personal_details":
+                    personal_serializer.data,
+
+                "expense_details":
+                    expense_serializer.data
+            },
+            status=status.HTTP_200_OK
+        )
+
+    # ==========================================================
+    # DELETE - MULTIPLE
+    # ==========================================================
+
+    def delete(self, request):
+
+        form_ids = request.data.get("form_ids")
+
+        if not form_ids:
+
+            return Response(
+                {
+                    "error": "form_ids is required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not isinstance(form_ids, list):
+
+            return Response(
+                {
+                    "error": "form_ids must be a list."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        deleted_form_ids = []
+        not_found_form_ids = []
+
+        with transaction.atomic():
+
+            for form_id in form_ids:
+
+                personal = (
+                    FencingKisanPersonalDetails.objects
+                    .filter(form_id=form_id)
+                    .first()
+                )
+
+                expense = (
+                    FencingExpenseDetails.objects
+                    .filter(form_id=form_id)
+                    .first()
+                )
+
+                if not personal and not expense:
+
+                    not_found_form_ids.append(form_id)
+                    continue
+
+                # Delete expense first
+                if expense:
+                    expense.delete()
+
+                # Delete personal
+                if personal:
+                    personal.delete()
+
+                deleted_form_ids.append(form_id)
+
+        return Response(
+            {
+                "message": "Fencing Kisan applications deleted successfully.",
+                "deleted_form_ids": deleted_form_ids,
+                "not_found_form_ids": not_found_form_ids,
+                "deleted_count": len(deleted_form_ids)
+            },
+            status=status.HTTP_200_OK
+        )
+        
+class YojanaBudgetReportAPIView(APIView):
+
+    # GET
+    def get(self, request):
+
+        report_id = request.query_params.get("id")
+
+        queryset = YojanaBudgetReport.objects.all().order_by("-created_at")
+
+        if report_id:
+            queryset = queryset.filter(id=report_id)
+
+        serializer = YojanaBudgetReportSerializer(
+            queryset,
+            many=True
+        )
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+
+    # POST
+    def post(self, request):
+
+        serializer = YojanaBudgetReportSerializer(
+            data=request.data
+        )
+
+        if serializer.is_valid():
+
+            serializer.save()
+
+            return Response(
+                {
+                    "message": "Yojana budget report created successfully",
+                    "data": serializer.data
+                },
+                status=status.HTTP_201_CREATED
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # PUT
+    def put(self, request):
+
+        report_id = request.data.get("id")
+
+        if not report_id:
+            return Response(
+                {
+                    "error": "id is required"
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            report = YojanaBudgetReport.objects.get(
+                id=report_id
+            )
+
+        except YojanaBudgetReport.DoesNotExist:
+
+            return Response(
+                {
+                    "error": "Yojana budget report not found"
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = YojanaBudgetReportSerializer(
+            report,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+
+            serializer.save()
+
+            return Response(
+                {
+                    "message": "Yojana budget report updated successfully",
+                    "data": serializer.data
+                },
+                status=status.HTTP_200_OK
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # DELETE
+    # DELETE
+    def delete(self, request):
+    
+        report_ids = request.data.get("id")
+    
+        if not report_ids:
+            return Response(
+                {
+                    "success": False,
+                    "message": "id is required"
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+    
+        # Single ID → list
+        if isinstance(report_ids, (str, int)):
+            report_ids = [report_ids]
+    
+        if not isinstance(report_ids, list):
+            return Response(
+                {
+                    "success": False,
+                    "message": "id must be string/int or list"
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+    
+        deleted_ids = []
+        not_found_ids = []
+    
+        for report_id in report_ids:
+    
+            try:
+                report = YojanaBudgetReport.objects.get(
+                    id=report_id
+                )
+    
+                report.delete()
+    
+                deleted_ids.append(report_id)
+    
+            except YojanaBudgetReport.DoesNotExist:
+    
+                not_found_ids.append(report_id)
+    
+        return Response(
+            {
+                "success": True,
+                "message": (
+                    f"{len(deleted_ids)} report(s) deleted successfully"
+                ),
+                "deleted_ids": deleted_ids,
+                "not_found_ids": not_found_ids
             },
             status=status.HTTP_200_OK
         )

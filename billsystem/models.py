@@ -106,6 +106,11 @@ class BillingReport(models.Model):
 
     class Meta:
         db_table = "billingreport_2025_26"
+      
+class BillingReportComponentPageno(models.Model):
+    component_pageno = models.JSONField(default=list, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now_add=True)
         
 class CenterComponentDetail(models.Model):
     center_id = models.CharField(max_length=20, blank=True)
@@ -1417,22 +1422,35 @@ class KisanPersonalLandDetails(models.Model):
     form_id = models.CharField(max_length=20,unique=True,editable=False)
 
     center_name = models.CharField(max_length=100, blank=True, null=True)
-    form_id = models.CharField(max_length=20, unique=True, editable=False)
-    plan_scheme = models.CharField(max_length=100, blank=True, null=True)
-    fencing_type = models.CharField(max_length=100, blank=True, null=True)
-    subsidy_ratio = models.CharField(max_length=100, blank=True, null=True)
-    name = models.CharField(max_length=255, blank=True, null=True)
-    gender = models.CharField(max_length=50, blank=True, null=True)
-    father = models.CharField(max_length=255, blank=True, null=True)
-    udyan_card = models.CharField(max_length=100, blank=True, null=True)
-    village = models.CharField(max_length=255, blank=True, null=True)
-    post = models.CharField(max_length=255, blank=True, null=True)
-    block = models.CharField(max_length=255, blank=True, null=True)
-    district = models.CharField(max_length=255, blank=True, null=True)
-    mobile = models.CharField(max_length=15, blank=True, null=True)
-    aadhaar = models.CharField(max_length=12, blank=True, null=True)
-    category = models.CharField(max_length=100, blank=True, null=True)
+    plan = models.CharField(max_length=50, blank=True, null=True)
+    gender = models.CharField(max_length=10, blank=True, null=True)
+    fencing_material = models.CharField(max_length=100, blank=True, null=True)
+    subsidy_rate = models.CharField(max_length=100, blank=True, null=True)
+    
+    
+    name = models.CharField(max_length=100, blank=True, null=True)
+    father = models.CharField(max_length=100, blank=True, null=True)
+    village = models.CharField(max_length=100, blank=True, null=True)
+    post = models.CharField(max_length=100, blank=True, null=True)
+    block = models.CharField(max_length=100, blank=True, null=True)
+    dist = models.CharField(max_length=100,blank=True, null=True)
+    mob = models.CharField(max_length=15, blank=True, null=True)
+    aadhar = models.CharField(max_length=16,blank=True, null=True)
+    garden_card = models.CharField(max_length=50, blank=True, null=True)
+    plants = models.IntegerField(blank=True, null=True)
+    gender = models.CharField(max_length=10,blank=True, null=True)
+    category = models.CharField(max_length=20,blank=True, null=True)
+    farmer_category = models.CharField(max_length=20, blank=True, null=True)
+    irrigation = models.CharField(max_length=20, blank=True, null=True)
     photo = models.ImageField(upload_to="kisan_applications/photos/", blank=True, null=True)
+    bank_name = models.CharField(max_length=255, blank=True, null=True)
+    branch = models.CharField(max_length=255, blank=True, null=True)
+    account = models.CharField(max_length=30, blank=True, null=True)
+    ifsc = models.CharField(max_length=20, blank=True, null=True)
+    farmer_details=models.JSONField(default=list, blank=True,null=True)
+    date = models.DateField(blank=True, null=True)
+    place = models.CharField(max_length=100, blank=True, null=True)
+    documents = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
    
@@ -1498,10 +1516,7 @@ class KisanPlanTechnicalBankDetails(models.Model):
     proposed_area = models.DecimalField(max_digits=10, decimal_places=4, blank=True, null=True)
     latitude = models.DecimalField(max_digits=10, decimal_places=7, blank=True, null=True)
     longitude = models.DecimalField(max_digits=10, decimal_places=7, blank=True, null=True)
-    bank_name = models.CharField(max_length=255, blank=True, null=True)
-    branch = models.CharField(max_length=255, blank=True, null=True)
-    account = models.CharField(max_length=30, blank=True, null=True)
-    ifsc = models.CharField(max_length=20, blank=True, null=True)
+    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -1803,3 +1818,134 @@ class DragonApplicationDocuments(models.Model):
 
     def __str__(self):
         return self.form_id
+        
+        
+class FencingKisanPersonalDetails(models.Model):
+
+  
+    form_id = models.CharField(max_length=20, unique=True, editable=False)
+    
+    center_name = models.CharField(max_length=100, blank=True, null=True)
+    
+    scheme_name = models.CharField(max_length=100, blank=True, null=True)
+    gender = models.CharField(max_length=20, blank=True, null=True)
+    fencing_material = models.CharField(max_length=100, blank=True, null=True)
+    subsidy_rate = models.CharField(max_length=100, blank=True, null=True)
+    
+    garden_card = models.CharField(max_length=50, blank=True, null=True)
+    plants_no = models.IntegerField(blank=True, null=True)
+    
+    full_name = models.CharField(max_length=100, blank=True, null=True)
+    father_name = models.CharField(max_length=100, blank=True, null=True)
+    village = models.CharField(max_length=100, blank=True, null=True)
+    post = models.CharField(max_length=100, blank=True, null=True)
+    block = models.CharField(max_length=100, blank=True, null=True)
+    dist = models.CharField(max_length=100, blank=True, null=True)
+    mob = models.CharField(max_length=15, blank=True, null=True)
+    aadhar = models.CharField(max_length=16, blank=True, null=True)
+    category = models.CharField(max_length=20, blank=True, null=True)
+    farmer_category = models.CharField(max_length=20, blank=True, null=True)
+    
+    bank_name = models.CharField(max_length=255, blank=True, null=True)
+    branch = models.CharField(max_length=255, blank=True, null=True)
+    account = models.CharField(max_length=30, blank=True, null=True)
+    ifsc = models.CharField(max_length=20, blank=True, null=True)
+    
+    farmer_details = models.JSONField(default=list, blank=True, null=True)
+    date = models.DateField(blank=True, null=True)
+    place = models.CharField(max_length=100, blank=True, null=True)
+    photo = models.ImageField(upload_to="fencing_applications/photos/", blank=True, null=True)
+   
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+
+        is_new = self.pk is None
+
+        if is_new and not self.form_id:
+
+            last_record = (
+                FencingKisanPersonalDetails.objects
+                .filter(form_id__startswith="FORM-")
+                .order_by("-id")
+                .first()
+            )
+
+            if last_record:
+                try:
+                    last_number = int(
+                        last_record.form_id.split("-")[1]
+                    )
+                except (ValueError, IndexError):
+                    last_number = 0
+            else:
+                last_number = 0
+
+            self.form_id = f"FORM-{last_number + 1:06d}"
+
+        with transaction.atomic():
+
+            super().save(*args, **kwargs)
+
+            if is_new:
+
+                FencingExpenseDetails.objects.get_or_create(
+                    form_id=self.form_id
+                )
+
+                
+
+    def __str__(self):
+        return f"{self.form_id} - {self.name or ''}"
+
+    class Meta:
+        db_table = "fencing_kisan_personal_details"
+        
+class FencingExpenseDetails(models.Model):
+    form_id = models.CharField(max_length=20, unique=True)
+    land_nali = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    area_hectare = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    permissible_length_meter = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    number_of_poles = models.PositiveIntegerField(blank=True, null=True)
+    total_cost = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    subsidy_80_percent = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    subsidy_50_percent = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    selected_subsidy_rate = models.DecimalField(max_digits=5, decimal_places=2, blank=True, null=True)
+    payable_subsidy = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    subsidy_rate = models.DecimalField(max_digits=5, decimal_places=2, blank=True, null=True)
+    unit_cost_per_hectare = models.DecimalField(max_digits=12, decimal_places=2, default=200000)
+    additional_max_limit = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    
+    material_expenses = models.JSONField(default=list, blank=True)
+    footing_expenses = models.JSONField(default=list, blank=True)
+    labour_expenses = models.JSONField(default=list, blank=True)
+    other_expenses = models.JSONField(default=list, blank=True)
+    material_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    footing_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    labour_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    other_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.form_id
+
+    class Meta:
+        db_table = "fencing_expense_details"
+        
+class YojanaBudgetReport(models.Model):
+
+    yojana = models.CharField(max_length=255, blank=True, null=True)
+    budget = models.DecimalField(max_digits=15, decimal_places=2, default=0)
+    released_amount = models.DecimalField(max_digits=15, decimal_places=2, default=0)
+    expenditure = models.DecimalField(max_digits=15, decimal_places=2, default=0)
+    expenditure_balance_released = models.DecimalField(max_digits=15, decimal_places=2, default=0)
+    expenditure_balance_budget = models.DecimalField(max_digits=15, decimal_places=2, default=0)
+    release_percentage = models.DecimalField(max_digits=7, decimal_places=2, default=0)
+    expenditure_percentage_budget = models.DecimalField(max_digits=7, decimal_places=2, default=0)
+    expenditure_percentage_released = models.DecimalField(max_digits=7, decimal_places=2, default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+        

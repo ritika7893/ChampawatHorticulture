@@ -1,11 +1,11 @@
 from django.urls import path
-from .views import VarietyDetailAPIView,UdyanCropStandardDetailAPIView,UdyanBillDetailAPIView,UdyanBillAPIView,UdyanCropStandardAPIView,DownloadMultipleReceiptsAPIView,UpdateBillingReportAPIView,BillingItemBulkUpload, BillingItemList,BillingReportList,NurseryPhysicalAPIView,NurseryPhysicalRecipientAPIView,RegUserPasswordUpdateAPIView,NurseryFinancialAPIView,BillingFormFilterAPIView,reguser_list,DemandGenerationAPIView,DemandByCenterAPIView,LoginAPIView,GetVikasKhandByCenterAPIView, UpdateBillingItemQuantity,CenterComponentDetailListAPIView,SchemeCreateAPIView,ComponentInvestmentCreateAPIView,BeneficiaryRegistrationAPIView,get_bank_details
+from .views import FencingKisanDetailsAPIView,BillingReportComponentPagenoAPIView,VarietyDetailAPIView,UdyanCropStandardDetailAPIView,UdyanBillDetailAPIView,UdyanBillAPIView,UdyanCropStandardAPIView,DownloadMultipleReceiptsAPIView,UpdateBillingReportAPIView,BillingItemBulkUpload, BillingItemList,BillingReportList,NurseryPhysicalAPIView,NurseryPhysicalRecipientAPIView,RegUserPasswordUpdateAPIView,NurseryFinancialAPIView,BillingFormFilterAPIView,reguser_list,DemandGenerationAPIView,DemandByCenterAPIView,LoginAPIView,GetVikasKhandByCenterAPIView, UpdateBillingItemQuantity,CenterComponentDetailListAPIView,SchemeCreateAPIView,ComponentInvestmentCreateAPIView,BeneficiaryRegistrationAPIView,get_bank_details
 from .views import CenterLinkAPIView, CenterLinkDetailAPIView,CenterLinkDetailCenterAPIView
 from .views import (
     SalaryAttendanceReportAPIView,MonthAttendanceReportListAPIView,MonthAttendanceReportDetailAPIView,
     SalaryAttendanceReportDetailAPIView
 )
-from .views import (
+from .views import (YojanaBudgetReportAPIView,
     DragonApplicationAPIView,
     DragonPersonalDetailsUpdateAPIView,
     DragonPlanLandBankUpdateAPIView,
@@ -118,5 +118,9 @@ urlpatterns = [
     path("dragon-plan-land-bank-update/", DragonPlanLandBankUpdateAPIView.as_view(), name="dragon-plan-land-bank-update"),
     path("dragon-application-documents-update/", DragonApplicationDocumentsUpdateAPIView.as_view(), name="dragon-application-documents-update"),
     path("all-kisan-applications/",AllKisanApplicationsAPIView.as_view(),name="all-kisan-applications"),
+    path("billing-report-component-pageno/",BillingReportComponentPagenoAPIView.as_view()),
+    path("billing-report-component-pageno/<int:pk>/",BillingReportComponentPagenoAPIView.as_view()),
+    path("fencing-kisan/",FencingKisanDetailsAPIView.as_view(),name="fencing-kisan"),
+    path("yojana-budget-report/",YojanaBudgetReportAPIView.as_view(),name="yojana-budget-report"),
 ]
 

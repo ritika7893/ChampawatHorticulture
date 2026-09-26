@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import MonthAttendanceReport,SalaryAttendanceReport,BillingItem, BillingReport,CenterComponentDetail,ComponentInvestment,Scheme,BeneficiaryRegistration,VikasKhandVidhanSabha,RegUser, RegUserActionLog,DemandGeneration,DemandByCenter,NurseryFinancial,NurseryPhysical,NurseryPhysicalRecipient
+from .models import BillingReportComponentPageno,MonthAttendanceReport,SalaryAttendanceReport,BillingItem, BillingReport,CenterComponentDetail,ComponentInvestment,Scheme,BeneficiaryRegistration,VikasKhandVidhanSabha,RegUser, RegUserActionLog,DemandGeneration,DemandByCenter,NurseryFinancial,NurseryPhysical,NurseryPhysicalRecipient
 import json
 
 from django.contrib.auth.hashers import make_password
@@ -1619,3 +1619,51 @@ class DragonApplicationDocumentsSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+class BillingReportComponentPagenoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BillingReportComponentPageno
+        fields = "__all__"
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
+
+from .models import (
+    FencingKisanPersonalDetails,
+    FencingExpenseDetails,YojanaBudgetReport
+)
+
+
+class FencingKisanPersonalDetailsSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = FencingKisanPersonalDetails
+        fields = "__all__"
+
+        read_only_fields = [
+            "form_id",
+            "created_at",
+            "updated_at",
+        ]
+
+
+class FencingExpenseDetailsSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = FencingExpenseDetails
+        fields = "__all__"
+
+        read_only_fields = [
+            "form_id",
+            "created_at",
+            "updated_at",
+        ]
+
+
+class YojanaBudgetReportSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = YojanaBudgetReport
+        fields = "__all__"
