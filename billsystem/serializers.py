@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import BillingReportComponentPageno,MonthAttendanceReport,SalaryAttendanceReport,BillingItem, BillingReport,CenterComponentDetail,ComponentInvestment,Scheme,BeneficiaryRegistration,VikasKhandVidhanSabha,RegUser, RegUserActionLog,DemandGeneration,DemandByCenter,NurseryFinancial,NurseryPhysical,NurseryPhysicalRecipient
+from .models import     Training,BeejCentre,DragonFruitKishanAvedanDocAndDetail,DragonFruitKishanAvedan,VermicompostExpenseDetails,VermicompostKisanPersonalDetails,FencingLandDetails,BillingReportComponentPageno,MonthAttendanceReport,SalaryAttendanceReport,BillingItem, BillingReport,CenterComponentDetail,ComponentInvestment,Scheme,BeneficiaryRegistration,VikasKhandVidhanSabha,RegUser, RegUserActionLog,DemandGeneration,DemandByCenter,NurseryFinancial,NurseryPhysical,NurseryPhysicalRecipient
 import json
 
 from django.contrib.auth.hashers import make_password
@@ -363,40 +363,6 @@ from decimal import Decimal
 
 from django.db.models import Sum
 
-from rest_framework import serializers
-
-from .models import (
-    BeejMasterSetting,
-    BeejCentre,
-    BeejVariety,
-    BeejStandard,
-    BeejPurchase,
-    BeejAllocation,
-    BeejFarmerDistribution,
-)
-
-
-class MasterSettingSerializer(
-    serializers.ModelSerializer
-):
-    class Meta:
-        model = BeejMasterSetting
-
-        fields = [
-            "id",
-            "financial_year",
-            "purchase_limit",
-            "project_cost",
-            "max_subsidy",
-            "farmer_share",
-            "updated_at",
-        ]
-
-        read_only_fields = [
-            "id",
-            "updated_at",
-        ]
-
 
 class CentreSerializer(
     serializers.ModelSerializer
@@ -411,773 +377,9 @@ class CentreSerializer(
         ]
 
 
-class VarietySerializer(
-    serializers.ModelSerializer
-):
-    class Meta:
-        model = BeejVariety
 
-        fields = [
-            "id",
-            "name",
-            "jati",
-            "default_rate",
-            "is_active",
-        ]
 
 
-class StandardSerializer(serializers.ModelSerializer):
-    variety_name = serializers.CharField(source="variety.name", read_only=True)
-    variety_jati = serializers.CharField(source="variety.jati", read_only=True)
-
-    class Meta:
-        model = BeejStandard
-        fields = ["id", "variety", "variety_name", "variety_jati", "item_label", "item_unit", "item_qty", "item_rate", "updated_at", "created_at"]
-
-class PurchaseSerializer(
-    serializers.ModelSerializer
-):
-
-    variety_name = serializers.CharField(
-        source="variety.name",
-        read_only=True
-    )
-
-    unit = serializers.SerializerMethodField()
-
-    remaining_capacity = serializers.SerializerMethodField()
-
-    class Meta:
-        model = BeejPurchase
-
-        fields = [
-            "id",
-            "date",
-            "variety",
-            "variety_name",
-            "supplier",
-            "qty_kg",
-            "rate",
-            "amount",
-            "unit",
-            "ref",
-            "remaining_capacity",
-            "created_at",
-        ]
-
-        read_only_fields = [
-            "id",
-            "amount",
-            "unit",
-            "remaining_capacity",
-            "created_at",
-        ]
-
-    def get_unit(
-        self,
-        obj
-    ):
-        return "kg"
-
-    def get_remaining_capacity(
-        self,
-        obj
-    ):
-        master = (
-            BeejMasterSetting.objects
-            .filter(
-                financial_year="2026-27"
-            )
-            .first()
-        )
-
-        if not master:
-            return "0.00"
-
-        total = (
-            BeejPurchase.objects
-            .filter(
-                variety=obj.variety
-            )
-            .aggregate(
-                total=Sum("amount")
-            )["total"]
-            or Decimal("0")
-        )
-
-        return str(
-            max(
-                Decimal("0"),
-                master.purchase_limit - total
-            )
-        )
-
-    def validate(self, attrs):
-        qty = attrs.get(
-            "qty_kg"
-        )
-
-        rate = attrs.get(
-            "rate"
-        )
-
-        if (
-            not qty
-            or qty <= 0
-            or not rate
-            or rate <= 0
-        ):
-            raise serializers.ValidationError(
-                "मात्रा और दर 0 से अधिक होनी चाहिए।"
-            )
-
-        return attrs
-
-    def create(
-        self,
-        validated_data
-    ):
-        master = (
-            BeejMasterSetting.objects
-            .filter(
-                financial_year="2026-27"
-            )
-            .first()
-        )
-
-        obj = BeejPurchase(
-            **validated_data
-        )
-
-        current = (
-            BeejPurchase.objects
-            .filter(
-                variety=obj.variety
-            )
-            .aggregate(
-                total=Sum("amount")
-            )["total"]
-            or Decimal("0")
-        )
-
-        new_amount = (
-            obj.qty_kg * obj.rate
-        )
-
-        if (
-            master
-            and current + new_amount >
-            master.purchase_limit
-        ):
-            raise serializers.ValidationError(
-                {
-                    "qty_kg":
-                        "इस किस्म की क्रय सीमा पार हो जाएगी।"
-                }
-            )
-
-        obj.save()
-
-        return obj
-
-    def to_representation(
-        self,
-        instance
-    ):
-        data = super().to_representation(
-            instance
-        )
-
-        data["qty_kg"] = str(
-            instance.qty_kg
-        )
-
-        data["rate"] = str(
-            instance.rate
-        )
-
-        data["amount"] = str(
-            instance.amount
-        )
-
-        return data
-
-
-class AllocationSerializer(
-    serializers.ModelSerializer
-):
-
-    centre_name = serializers.CharField(
-        source="centre.name",
-        read_only=True
-    )
-
-    variety_name = serializers.CharField(
-        source="variety.name",
-        read_only=True
-    )
-
-    class Meta:
-        model = BeejAllocation
-
-        fields = [
-            "id",
-            "date",
-            "centre",
-            "centre_name",
-            "variety",
-            "variety_name",
-            "qty_gm",
-            "area",
-            "project_cost",
-            "subsidy",
-            "farmer_share",
-            "source",
-            "created_at",
-        ]
-
-        read_only_fields = [
-            "id",
-            "area",
-            "project_cost",
-            "subsidy",
-            "farmer_share",
-            "created_at",
-        ]
-
-    def validate(self, attrs):
-
-        # Get master setting
-        master = (
-            BeejMasterSetting.objects
-            .get(
-                financial_year="2026-27"
-            )
-        )
-
-        # Get latest standard for selected variety
-        standard = (
-            BeejStandard.objects
-            .filter(
-                variety=attrs["variety"]
-            )
-            .order_by("-updated_at", "-id")
-            .first()
-        )
-
-        if not standard:
-            raise serializers.ValidationError(
-                {
-                    "variety":
-                    "इस किस्म के लिए बीज मानक उपलब्ध नहीं है।"
-                }
-            )
-
-        qty = attrs["qty_gm"]
-
-        # Validate standard
-        if standard.item_qty <= 0:
-            raise serializers.ValidationError(
-                {
-                    "variety":
-                    "इस किस्म का बीज मानक मान्य नहीं है।"
-                }
-            )
-
-        # Calculate area
-        area = (
-            qty /
-            standard.item_qty
-        )
-
-        # Already allocated quantity
-        allocated = (
-            BeejAllocation.objects
-            .filter(
-                variety=attrs["variety"]
-            )
-            .aggregate(
-                total=Sum("qty_gm")
-            )["total"]
-            or Decimal("0")
-        )
-
-        # Purchased quantity
-        purchased = (
-            BeejPurchase.objects
-            .filter(
-                variety=attrs["variety"]
-            )
-            .aggregate(
-                total=Sum("qty_kg")
-            )["total"]
-            or Decimal("0")
-        )
-
-        purchased_gm = (
-            purchased *
-            Decimal("1000")
-        )
-
-        # Stock validation
-        if allocated + qty > purchased_gm:
-
-            available = (
-                purchased_gm -
-                allocated
-            )
-
-            raise serializers.ValidationError(
-                {
-                    "qty_gm":
-                    f"केन्द्रीय स्टॉक कम है। उपलब्ध शेष {available} ग्राम है।"
-                }
-            )
-
-        attrs["_area"] = area
-        attrs["_master"] = master
-
-        return attrs
-
-    def create(
-        self,
-        validated_data
-    ):
-
-        area = validated_data.pop(
-            "_area"
-        )
-
-        master = validated_data.pop(
-            "_master"
-        )
-
-        obj = BeejAllocation(
-            **validated_data,
-
-            area=area,
-
-            project_cost=(
-                area *
-                master.project_cost
-            ),
-
-            subsidy=(
-                area *
-                master.max_subsidy
-            ),
-
-            farmer_share=(
-                area *
-                master.farmer_share
-            ),
-        )
-
-        obj.save()
-
-        return obj
-
-    def to_representation(
-        self,
-        instance
-    ):
-
-        data = super().to_representation(
-            instance
-        )
-
-        for field in [
-            "qty_gm",
-            "area",
-            "project_cost",
-            "subsidy",
-            "farmer_share",
-        ]:
-
-            data[field] = str(
-                getattr(
-                    instance,
-                    field
-                )
-            )
-
-        return data
-
-from decimal import Decimal
-
-from django.db import transaction
-from django.db.models import Sum
-
-from rest_framework import serializers
-
-from .models import (
-    BeejStandard,
-    BeejAllocation,
-    BeejFarmerDistribution,
-    BeejFarmerDistributionItem,
-)
-
-
-class DistributionItemSerializer(
-    serializers.ModelSerializer
-):
-
-    standard_label = serializers.CharField(
-        source="standard.item_label",
-        read_only=True
-    )
-
-    standard_unit = serializers.CharField(
-        source="standard.item_unit",
-        read_only=True
-    )
-
-    class Meta:
-        model = BeejFarmerDistributionItem
-
-        fields = [
-            "id",
-            "standard",
-            "standard_label",
-            "standard_unit",
-            "label",
-            "unit",
-            "qty",
-            "rate",
-            "amount",
-            "created_at",
-        ]
-
-        read_only_fields = [
-            "id",
-            "standard_label",
-            "standard_unit",
-            "label",
-            "unit",
-            "qty",
-            "rate",
-            "amount",
-            "created_at",
-        ]
-
-
-class DistributionSerializer(
-    serializers.ModelSerializer
-):
-
-    centre_name = serializers.CharField(
-        source="centre.name",
-        read_only=True
-    )
-
-    variety_name = serializers.CharField(
-        source="variety.name",
-        read_only=True
-    )
-
-    items = DistributionItemSerializer(
-        many=True,
-        required=False
-    )
-
-    stock_after = serializers.SerializerMethodField()
-
-    stock_warning = serializers.SerializerMethodField()
-
-    class Meta:
-        model = BeejFarmerDistribution
-
-        fields = [
-            "id",
-            "date",
-            "centre",
-            "centre_name",
-            "variety",
-            "variety_name",
-            "area",
-            "name",
-            "father",
-            "village",
-            "mobile",
-            "sign1",
-            "sign2",
-            "note",
-            "items",
-            "seed_gm",
-            "total",
-            "subsidy",
-            "farmer",
-            "standard_snapshot",
-            "stock_after",
-            "stock_warning",
-            "created_at",
-        ]
-
-        read_only_fields = [
-            "id",
-            "seed_gm",
-            "total",
-            "subsidy",
-            "farmer",
-            "standard_snapshot",
-            "stock_after",
-            "stock_warning",
-            "created_at",
-        ]
-
-    def validate(self, attrs):
-
-        variety = attrs.get("variety")
-        area = attrs.get("area")
-
-        if not area or area <= 0:
-            raise serializers.ValidationError({
-                "area": "क्षेत्रफल 0 से अधिक होना चाहिए।"
-            })
-
-        items = attrs.get("items", [])
-
-        for item in items:
-
-            standard = item.get("standard")
-
-            if not standard:
-                raise serializers.ValidationError({
-                    "items": "Standard item required."
-                })
-
-            if standard.variety_id != variety.id:
-                raise serializers.ValidationError({
-                    "items":
-                    f"Standard ID {standard.id} "
-                    f"selected variety से संबंधित नहीं है।"
-                })
-
-        return attrs
-
-    @transaction.atomic
-    def create(self, validated_data):
-
-        items_data = validated_data.pop(
-            "items",
-            []
-        )
-
-        area = validated_data["area"]
-
-        distribution = (
-            BeejFarmerDistribution.objects.create(
-                **validated_data
-            )
-        )
-
-        total = Decimal("0")
-
-        snapshot = []
-
-        for item_data in items_data:
-
-            standard = item_data["standard"]
-
-            qty = (
-                area *
-                standard.item_qty
-            )
-
-            amount = (
-                qty *
-                standard.item_rate
-            )
-
-            BeejFarmerDistributionItem.objects.create(
-                distribution=distribution,
-                standard=standard,
-                label=standard.item_label,
-                unit=standard.item_unit,
-                qty=qty,
-                rate=standard.item_rate,
-                amount=amount,
-            )
-
-            total += amount
-
-            snapshot.append({
-                "standard_id": standard.id,
-                "label": standard.item_label,
-                "unit": standard.item_unit,
-                "standard_qty": str(
-                    standard.item_qty
-                ),
-                "rate": str(
-                    standard.item_rate
-                ),
-                "qty": str(qty),
-                "amount": str(amount),
-            })
-
-        distribution.total = total
-
-        distribution.standard_snapshot = snapshot
-
-        distribution.save(
-            update_fields=[
-                "total",
-                "standard_snapshot",
-            ]
-        )
-
-        return distribution
-
-    @transaction.atomic
-    def update(
-        self,
-        instance,
-        validated_data
-    ):
-
-        items_data = validated_data.pop(
-            "items",
-            None
-        )
-
-        # Update normal distribution fields
-        for attr, value in validated_data.items():
-
-            setattr(
-                instance,
-                attr,
-                value
-            )
-
-        instance.save()
-
-        # Update items only when items are sent
-        if items_data is not None:
-
-            # Remove old items
-            instance.items.all().delete()
-
-            area = instance.area
-
-            total = Decimal("0")
-
-            snapshot = []
-
-            for item_data in items_data:
-
-                standard = item_data["standard"]
-
-                qty = (
-                    area *
-                    standard.item_qty
-                )
-
-                amount = (
-                    qty *
-                    standard.item_rate
-                )
-
-                BeejFarmerDistributionItem.objects.create(
-                    distribution=instance,
-                    standard=standard,
-                    label=standard.item_label,
-                    unit=standard.item_unit,
-                    qty=qty,
-                    rate=standard.item_rate,
-                    amount=amount,
-                )
-
-                total += amount
-
-                snapshot.append({
-                    "standard_id": standard.id,
-                    "label": standard.item_label,
-                    "unit": standard.item_unit,
-                    "standard_qty": str(
-                        standard.item_qty
-                    ),
-                    "rate": str(
-                        standard.item_rate
-                    ),
-                    "qty": str(qty),
-                    "amount": str(amount),
-                })
-
-            instance.total = total
-
-            instance.standard_snapshot = snapshot
-
-            instance.save(
-                update_fields=[
-                    "total",
-                    "standard_snapshot",
-                ]
-            )
-
-        return instance
-
-    def get_stock_after(self, obj):
-
-        received = (
-            BeejAllocation.objects
-            .filter(
-                centre=obj.centre,
-                variety=obj.variety
-            )
-            .aggregate(
-                total=Sum("qty_gm")
-            )["total"]
-            or Decimal("0")
-        )
-
-        used = (
-            BeejFarmerDistribution.objects
-            .filter(
-                centre=obj.centre,
-                variety=obj.variety
-            )
-            .aggregate(
-                total=Sum("seed_gm")
-            )["total"]
-            or Decimal("0")
-        )
-
-        return str(
-            received - used
-        )
-
-    def get_stock_warning(self, obj):
-
-        return (
-            Decimal(
-                self.get_stock_after(obj)
-            ) < 0
-        )
-
-    def to_representation(self, instance):
-
-        data = super().to_representation(
-            instance
-        )
-
-        for field in [
-            "area",
-            "seed_gm",
-            "total",
-            "subsidy",
-            "farmer",
-        ]:
-
-            data[field] = str(
-                getattr(
-                    instance,
-                    field
-                )
-            )
-
-        return data
-        
-  
 from rest_framework import serializers
 from .models import LibraryCategory, LibraryDocument      
 class LibraryDocumentSerializer(serializers.ModelSerializer):
@@ -1212,297 +414,7 @@ class MonthReportSerializer(serializers.ModelSerializer):
         
 from rest_framework import serializers
 
-from .models import (
-    KisanPersonalLandDetails,
-    KisanPlanTechnicalBankDetails,
-    KisanApplicationDocuments,
-)
 
-
-# ============================================================
-# TABLE 1 SERIALIZER
-# ============================================================
-
-class KisanPersonalLandDetailsSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = KisanPersonalLandDetails
-        fields = [
-            "form_id",
-
-            # Personal
-            "name",
-            "gender",
-            "father",
-            "udyan_card",
-            "village",
-            "post",
-            "block",
-            "district",
-            "mobile",
-            "aadhaar",
-            "category",
-
-            # Land
-            "total_land",
-            "prop_area_val",
-            "prop_area_unit",
-
-            # Irrigation
-            "irrigation",
-            "irrigation_sources",
-            "irrigation_other",
-
-            # Geographical
-            "altitude",
-            "road_dist",
-            "slope",
-            "soil",
-            "latitude",
-            "longitude",
-
-            "created_at",
-            "updated_at",
-        ]
-
-        read_only_fields = [
-            "form_id",
-            "created_at",
-            "updated_at",
-        ]
-
-
-# ============================================================
-# TABLE 2 SERIALIZER
-# ============================================================
-
-class KisanPlanTechnicalBankDetailsSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = KisanPlanTechnicalBankDetails
-
-        fields = [
-            "form_id",
-
-            # Plan
-            "plan_scheme",
-            "cost_per_ha",
-            "plan_type",
-            "group_name",
-            "contribution",
-            "other_scheme",
-
-            # Fencing
-            "fencing_type",
-            "subsidy_ratio",
-
-            # Technical
-            "execution",
-            "firm_name",
-            "technical_standard_accepted",
-
-            # Bank
-            "bank_name",
-            "branch",
-            "account",
-            "ifsc",
-
-            "created_at",
-            "updated_at",
-        ]
-
-        read_only_fields = [
-            "form_id",
-            "created_at",
-            "updated_at",
-        ]
-
-
-# ============================================================
-# TABLE 3 SERIALIZER
-# ============================================================
-
-class KisanApplicationDocumentsSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = KisanApplicationDocuments
-
-        fields = [
-            "form_id",
-
-            # Application
-            "place",
-            "application_date",
-
-            # Documents
-            "documents",
-
-            # Photo
-            "photo",
-
-            # Declaration
-            "declaration_accepted",
-
-            "created_at",
-            "updated_at",
-        ]
-
-        read_only_fields = [
-            "form_id",
-            "created_at",
-            "updated_at",
-        ]
-
-
-# ============================================================
-# COMPLETE APPLICATION SERIALIZER
-# ============================================================
-
-class KisanCompleteApplicationSerializer(serializers.Serializer):
-
-    personal = KisanPersonalLandDetailsSerializer()
-    plan_technical_bank = KisanPlanTechnicalBankDetailsSerializer()
-    application_documents = KisanApplicationDocumentsSerializer()
-
-    def update(self, instance, validated_data):
-
-        personal_data = validated_data.get(
-            "personal",
-            {}
-        )
-
-        plan_data = validated_data.get(
-            "plan_technical_bank",
-            {}
-        )
-
-        application_data = validated_data.get(
-            "application_documents",
-            {}
-        )
-
-        # ====================================================
-        # TABLE 1
-        # ====================================================
-
-        for attr, value in personal_data.items():
-
-            if attr not in [
-                "form_id",
-                "created_at",
-                "updated_at"
-            ]:
-                setattr(
-                    instance,
-                    attr,
-                    value
-                )
-
-        instance.save()
-
-        # ====================================================
-        # TABLE 2
-        # ====================================================
-
-        plan_instance = (
-            KisanPlanTechnicalBankDetails.objects.get(
-                form_id=instance.form_id
-            )
-        )
-
-        for attr, value in plan_data.items():
-
-            if attr not in [
-                "form_id",
-                "created_at",
-                "updated_at"
-            ]:
-                setattr(
-                    plan_instance,
-                    attr,
-                    value
-                )
-
-        plan_instance.save()
-
-        # ====================================================
-        # TABLE 3
-        # ====================================================
-
-        application_instance = (
-            KisanApplicationDocuments.objects.get(
-                form_id=instance.form_id
-            )
-        )
-
-        for attr, value in application_data.items():
-
-            if attr not in [
-                "form_id",
-                "created_at",
-                "updated_at"
-            ]:
-                setattr(
-                    application_instance,
-                    attr,
-                    value
-                )
-
-        application_instance.save()
-
-        return instance
-        
-        
-from rest_framework import serializers
-
-from .models import (
-    KisanPersonalLandDetails,
-    KisanPlanTechnicalBankDetails,
-    KisanApplicationDocuments,
-)
-
-
-class KisanPersonalLandDetailsSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = KisanPersonalLandDetails
-
-        fields = "__all__"
-
-        read_only_fields = [
-            "form_id",
-            "created_at",
-            "updated_at",
-        ]
-
-
-class KisanPlanTechnicalBankDetailsSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = KisanPlanTechnicalBankDetails
-
-        fields = "__all__"
-
-        read_only_fields = [
-            "form_id",
-            "created_at",
-            "updated_at",
-        ]
-
-
-class KisanApplicationDocumentsSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = KisanApplicationDocuments
-
-        fields = "__all__"
-
-        read_only_fields = [
-            "form_id",
-            "created_at",
-            "updated_at",
-        ]
-        
 from .models import CenterLink,CenterLinkDetail
 
 
@@ -1531,94 +443,7 @@ class MonthAttendanceReportSerializer(serializers.ModelSerializer):
         model = MonthAttendanceReport
         fields = "__all__"
         
-        
-from .models import (
-    KiwiPersonalDetails,
-    KiwiPlanLandBankDetails,
-    KiwiApplicationDocuments,
-)
 
-
-class KiwiPersonalDetailsSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = KiwiPersonalDetails
-        fields = "__all__"
-
-        read_only_fields = [
-            "form_id",
-            "created_at",
-            "updated_at",
-        ]
-
-
-class KiwiPlanLandBankDetailsSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = KiwiPlanLandBankDetails
-        fields = "__all__"
-
-        read_only_fields = [
-            "form_id",
-            "created_at",
-            "updated_at",
-        ]
-
-
-class KiwiApplicationDocumentsSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = KiwiApplicationDocuments
-        fields = "__all__"
-
-        read_only_fields = [
-            "form_id",
-            "created_at",
-            "updated_at",
-        ]
-        
-from rest_framework import serializers
-
-from .models import (
-    DragonPersonalDetails,
-    DragonPlanLandBankDetails,
-    DragonApplicationDocuments,
-)
-
-
-class DragonPersonalDetailsSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = DragonPersonalDetails
-        fields = "__all__"
-        read_only_fields = [
-            "form_id",
-            "created_at",
-            "updated_at",
-        ]
-
-
-
-class DragonPlanLandBankDetailsSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = DragonPlanLandBankDetails
-        fields = "__all__"
-        read_only_fields = [
-            "form_id",
-            "created_at",
-            "updated_at",
-        ]
-
-
-
-class DragonApplicationDocumentsSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = DragonApplicationDocuments
-        fields = "__all__"
-        read_only_fields = [
-            "form_id",
-            "created_at",
-            "updated_at",
-        ]
 
 class BillingReportComponentPagenoSerializer(serializers.ModelSerializer):
     class Meta:
@@ -1666,4 +491,115 @@ class YojanaBudgetReportSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = YojanaBudgetReport
+        fields = "__all__"
+        
+class FencingLandDetailsSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = FencingLandDetails
+        fields = [
+            "id",
+            "land_nali",
+            "area_hectare",
+            "permissible_length",
+            "pillars",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
+        
+class VermicompostKisanPersonalDetailsSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = VermicompostKisanPersonalDetails
+        fields = "__all__"
+        read_only_fields = [
+            "form_id",
+            "created_at",
+            "updated_at"
+        ]
+
+
+class VermicompostExpenseDetailsSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = VermicompostExpenseDetails
+        fields = "__all__"
+        read_only_fields = [
+            "form_id",
+            "created_at",
+            "updated_at"
+        ]
+        
+        
+class DragonFruitKishanAvedanSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = DragonFruitKishanAvedan
+        fields = "__all__"
+
+
+class DragonFruitKishanAvedanDocAndDetailSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = DragonFruitKishanAvedanDocAndDetail
+        fields = "__all__"
+        
+from .models import (
+    KiwiKishanAvedan,
+    KiwiKishanAvedanDocAndDetail
+)
+
+
+class KiwiKishanAvedanSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = KiwiKishanAvedan
+        fields = "__all__"
+
+
+class KiwiKishanAvedanDocAndDetailSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = KiwiKishanAvedanDocAndDetail
+        fields = "__all__"
+        
+        
+from .models import (
+    KishanBeejHectareEquivalentCost,
+    BeejAvantan,
+    BeejVitaran,BeejYojan,
+)
+
+
+class KishanBeejHectareEquivalentCostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = KishanBeejHectareEquivalentCost
+        fields = "__all__"
+
+
+class BeejAvantanSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BeejAvantan
+        fields = "__all__"
+
+
+class BeejVitaranSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BeejVitaran
+        fields = "__all__"
+        
+class BeejYojanSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BeejYojan
+        fields = "__all__"
+        
+class TrainingSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Training
         fields = "__all__"

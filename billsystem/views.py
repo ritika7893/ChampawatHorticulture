@@ -1,8 +1,8 @@
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.http import JsonResponse
-from .models import YojanaBudgetReport,BillingReportComponentPageno,BillingItem, BillingReport, RegUser,CenterComponentDetail,Scheme,ComponentInvestment,BeneficiaryRegistration,VikasKhandVidhanSabha,DemandGeneration,DemandByCenter,NurseryFinancial,NurseryPhysicalRecipient,NurseryPhysical
-from .serializers import YojanaBudgetReportSerializer,BillingReportComponentPagenoSerializer,BillingReportUpdateSerializer,BillingItemSerializer, BillingItemUpdateSerializer, BillingReportSerializer,CenterComponentDetailSerializer,NurseryFinancialSerializer,SchemeSerializer,RegUserPasswordUpdateSerializer,NurseryPhysicalSerializer, NurseryPhysicalRecipientSerializer,DemandGenerationSerializer,DemandByCenterSerializer,CenterLookupSerializer,BeneficiaryRegistrationSerializer,ComponentInvestmentSerializer,BillingItemMultiUserSerializer
+from .models import Training,FencingLandDetails,YojanaBudgetReport,BillingReportComponentPageno,BillingItem, BillingReport, RegUser,CenterComponentDetail,Scheme,ComponentInvestment,BeneficiaryRegistration,VikasKhandVidhanSabha,DemandGeneration,DemandByCenter,NurseryFinancial,NurseryPhysicalRecipient,NurseryPhysical
+from .serializers import TrainingSerializer,FencingLandDetailsSerializer,YojanaBudgetReportSerializer,BillingReportComponentPagenoSerializer,BillingReportUpdateSerializer,BillingItemSerializer, BillingItemUpdateSerializer, BillingReportSerializer,CenterComponentDetailSerializer,NurseryFinancialSerializer,SchemeSerializer,RegUserPasswordUpdateSerializer,NurseryPhysicalSerializer, NurseryPhysicalRecipientSerializer,DemandGenerationSerializer,DemandByCenterSerializer,CenterLookupSerializer,BeneficiaryRegistrationSerializer,ComponentInvestmentSerializer,BillingItemMultiUserSerializer
 from django.contrib.auth.hashers import check_password
 import pandas as pd
 import requests
@@ -2048,495 +2048,13 @@ from rest_framework.generics import (
 )
 
 from .models import (
-    BeejMasterSetting,
-    BeejCentre,
-    BeejVariety,
-    BeejStandard,
-    BeejPurchase,
-    BeejAllocation,
-    BeejFarmerDistribution,
+   
+    BeejCentre
 )
 
 from .serializers import (
-    MasterSettingSerializer,
-    CentreSerializer,
-    VarietySerializer,
-    StandardSerializer,
-    PurchaseSerializer,
-    AllocationSerializer,
-    DistributionSerializer,
-)
-
-
-DEFAULT_CENTRES = list(
-    VikasKhandVidhanSabha.objects
-    .values_list("center_name", flat=True)
-    .distinct()
-)
-
-
-DEFAULT_VARIETIES = [
-    (
-        "ब्रोकली Rock 001",
-        "सा0जाति",
-        95600,
-    ),
-    (
-        "बैंगन BSHB-33 (Navin)",
-        "अनु0जाति",
-        14400,
-    ),
-    (
-        "टमाटर BSHT-10 (Amol)",
-        "सा0जाति",
-        87450,
-    ),
-    (
-        "टमाटर Sindhu",
-        "सा0जाति",
-        98000,
-    ),
-    (
-        "शिमला मिर्च BSCH-888 (Indu)",
-        "सा0जाति",
-        99000,
-    ),
-    (
-        "शिमला मिर्च Alaska",
-        "सा0जाति",
-        125000,
-    ),
-    (
-        "बंदगोभी BSCB-01 (Coral)",
-        "सा0जाति",
-        58400,
-    ),
-    (
-        "बंदगोभी Bajwa60",
-        "सा0जाति",
-        47900,
-    ),
-    (
-        "फूलगोभी BSCF-11 (Mansi)",
-        "अनु0जाति",
-        59500,
-    ),
-    (
-        "फूलगोभी AZCL-900",
-        "सा0जाति",
-        57200,
-    ),
-]
-
-
-DEFAULT_PURCHASES = [
-    (
-        "टमाटर BSHT-10 (Amol)",
-        "2026-05-15",
-        "Anishree Traders",
-        87450,
-        2.80,
-        "देयक सं0 90",
-    ),
-    (
-        "टमाटर Sindhu",
-        "2026-05-15",
-        "Devbhoomi Farming Solutions",
-        98000,
-        2.55,
-        "देयक सं0 86",
-    ),
-    (
-        "ब्रोकली Rock 001",
-        "2026-05-15",
-        "Devbhoomi Farming Solutions",
-        95600,
-        1.00,
-        "देयक सं0 113",
-    ),
-    (
-        "बैंगन BSHB-33 (Navin)",
-        "2026-05-15",
-        "Devbhoomi Farming Solutions",
-        14400,
-        10.70,
-        "देयक सं0 113",
-    ),
-    (
-        "शिमला मिर्च BSCH-888 (Indu)",
-        "2026-05-15",
-        "NIRVANA IRRIGATION",
-        99000,
-        2.52,
-        "देयक सं0 65",
-    ),
-    (
-        "शिमला मिर्च Alaska",
-        "2026-05-15",
-        "Anishree Traders",
-        125000,
-        2.00,
-        "देयक सं0 81",
-    ),
-    (
-        "फूलगोभी AZCL-900",
-        "2026-05-22",
-        "NIRVANA IRRIGATION",
-        57200,
-        4.37,
-        "देयक सं0 116",
-    ),
-    (
-        "फूलगोभी BSCF-11 (Mansi)",
-        "2026-05-22",
-        "Devbhoomi Farming Solutions",
-        59500,
-        4.20,
-        "देयक सं0 182",
-    ),
-    (
-        "बंदगोभी Bajwa60",
-        "2026-05-22",
-        "Anishree Traders",
-        47900,
-        5.21,
-        "देयक सं0 138",
-    ),
-    (
-        "बंदगोभी BSCB-01 (Coral)",
-        "2026-05-22",
-        "NIRVANA IRRIGATION",
-        58400,
-        4.28,
-        "देयक सं0 177",
-    ),
-]
-
-
-ALLOT = {
-    "ब्रोकली Rock 001": [
-        40, 40, 40, 40, 40, 40,
-        40, 40, 40, 40, 40, 40,
-        40, 40, 40, 40, 40, 40,
-        40, 40, 40, 80, 40, 40,
-    ],
-
-    "बैंगन BSHB-33 (Navin)": [
-        500, 500, 500, 500, 500, 500,
-        500, 500, 500, 200, 200, 200,
-        500, 500, 500, 500, 200, 400,
-        500, 500, 500, 500, 500, 500,
-    ],
-
-    "टमाटर BSHT-10 (Amol)": [
-        240, 240, 240, 240, 240, 240,
-        240, 240, 240, 200, 200, 240,
-        0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0,
-    ],
-
-    "टमाटर Sindhu": [
-        0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0,
-        200, 200, 200, 200, 200, 200,
-        200, 200, 200, 350, 200, 200,
-    ],
-
-    "शिमला मिर्च BSCH-888 (Indu)": [
-        320, 200, 200, 200, 200, 200,
-        200, 200, 200, 200, 200, 200,
-        0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0,
-    ],
-
-    "शिमला मिर्च Alaska": [
-        0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0,
-        160, 160, 160, 160, 160, 160,
-        160, 160, 160, 240, 160, 160,
-    ],
-
-    "बंदगोभी BSCB-01 (Coral)": [
-        350, 350, 430, 350, 350, 350,
-        350, 350, 350, 350, 350, 350,
-        0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0,
-    ],
-
-    "बंदगोभी Bajwa60": [
-        0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0,
-        420, 420, 420, 420, 420, 420,
-        420, 420, 420, 420, 590, 420,
-    ],
-
-    "फूलगोभी BSCF-11 (Mansi)": [
-        440, 460, 330, 330, 330, 330,
-        330, 330, 330, 330, 330, 330,
-        0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0,
-    ],
-
-    "फूलगोभी AZCL-900": [
-        0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0,
-        330, 330, 330, 330, 330, 330,
-        330, 330, 330, 630, 440, 330,
-    ],
-}
-
-
-def ensure_defaults():
-
-    # Existing database should NEVER be reseeded.
-    if BeejCentre.objects.exists():
-        return
-
-    master, _ = (
-        BeejMasterSetting.objects.get_or_create(
-            financial_year="2026-27",
-            defaults={
-                "purchase_limit": 250000,
-                "project_cost": 60000,
-                "max_subsidy": 30000,
-                "farmer_share": 30000,
-            },
-        )
-    )
-
-    for name in DEFAULT_CENTRES:
-        BeejCentre.objects.create(
-            name=name
-        )
-
-    varieties = {}
-
-    for (
-        name,
-        jati,
-        rate,
-    ) in DEFAULT_VARIETIES:
-
-        varieties[name] = (
-            BeejVariety.objects.create(
-                name=name,
-                jati=jati,
-                default_rate=rate,
-            )
-        )
-
-    for (
-        name,
-        jati,
-        rate,
-    ) in DEFAULT_VARIETIES:
-
-        variety = varieties[name]
-
-        BeejStandard.objects.create(
-            variety=variety,
-
-            item1_qty=1,
-            item1_rate=8700,
-
-            item2_qty=Decimal("30000") / Decimal(
-                str(rate)
-            ),
-
-            item2_rate=rate,
-
-            item3_qty=100,
-            item3_rate=150,
-
-            item4_qty=20,
-            item4_rate=315,
-        )
-
-    for (
-        variety_name,
-        date,
-        supplier,
-        rate,
-        qty,
-        ref,
-    ) in DEFAULT_PURCHASES:
-
-        BeejPurchase.objects.create(
-            date=date,
-
-            variety=varieties[
-                variety_name
-            ],
-
-            supplier=supplier,
-
-            qty_kg=qty,
-
-            rate=rate,
-
-            ref=ref,
-        )
-
-    centres = list(
-        BeejCentre.objects
-        .order_by("id")
-    )
-
-    for (
-        variety_name,
-        quantities,
-    ) in ALLOT.items():
-
-        variety = varieties[
-            variety_name
-        ]
-
-        standard = variety.standard
-
-        for index, qty in enumerate(
-            quantities
-        ):
-
-            if qty <= 0:
-                continue
-
-            area = (
-                Decimal(
-                    str(qty)
-                )
-                / standard.seed_gm_per_hectare
-            )
-
-            BeejAllocation.objects.create(
-                date="2026-06-01",
-
-                centre=centres[index],
-
-                variety=variety,
-
-                qty_gm=qty,
-
-                area=area,
-
-                project_cost=area * master.project_cost,
-
-                subsidy=area * master.max_subsidy,
-
-                farmer_share=area * master.farmer_share,
-
-                source="आवंटन पत्र जिला यो0-सब्जी/2026-27",
-            )
-
-
-from rest_framework.views import APIView
-from rest_framework.generics import (
-    ListAPIView,
-    RetrieveUpdateAPIView,
-    ListCreateAPIView,
-    DestroyAPIView,
-)
-from rest_framework.response import Response
-
-
-class BootstrapAPIView(APIView):
-
-    def get(self, request):
-        ensure_defaults()
-
-        master = BeejMasterSetting.objects.get(
-            financial_year="2026-27"
-        )
-
-        return Response({
-            "master": MasterSettingSerializer(
-                master
-            ).data,
-
-            "centres": CentreSerializer(
-                BeejCentre.objects.filter(
-                    is_active=True
-                ),
-                many=True
-            ).data,
-
-            "varieties": VarietySerializer(
-                BeejVariety.objects.filter(
-                    is_active=True
-                ),
-                many=True
-            ).data,
-
-            "standards": StandardSerializer(
-                BeejStandard.objects
-                .select_related("variety")
-                .all(),
-                many=True
-            ).data,
-
-            "purchases": PurchaseSerializer(
-                BeejPurchase.objects
-                .select_related("variety")
-                .all(),
-                many=True
-            ).data,
-
-            "allocations": AllocationSerializer(
-                BeejAllocation.objects
-                .select_related(
-                    "centre",
-                    "variety"
-                )
-                .all(),
-                many=True
-            ).data,
-
-            "entries": DistributionSerializer(
-                BeejFarmerDistribution.objects
-                .select_related(
-                    "centre",
-                    "variety"
-                )
-                .all(),
-                many=True
-            ).data,
-        })
-
-
-class MasterSettingAPIView(APIView):
-
-    def get(self, request):
-        ensure_defaults()
-
-        master = BeejMasterSetting.objects.get(
-            financial_year="2026-27"
-        )
-
-        return Response(
-            MasterSettingSerializer(master).data
-        )
-
-    def put(self, request):
-        ensure_defaults()
-
-        master = BeejMasterSetting.objects.get(
-            financial_year="2026-27"
-        )
-
-        serializer = MasterSettingSerializer(
-            master,
-            data=request.data,
-            partial=True
-        )
-
-        serializer.is_valid(
-            raise_exception=True
-        )
-
-        serializer.save(
-            financial_year="2026-27"
-        )
-
-        return Response(serializer.data)
+    
+    CentreSerializer)
 
 
 class CentreListAPIView(ListAPIView):
@@ -2548,230 +2066,7 @@ class CentreListAPIView(ListAPIView):
     )
 
 
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from django.shortcuts import get_object_or_404
 
-from .models import BeejVariety
-from .serializers import VarietySerializer
-
-
-class VarietyListAPIView(APIView):
-
-    def get(self, request):
-        varieties = BeejVariety.objects.filter(
-            is_active=True
-        )
-
-        serializer = VarietySerializer(
-            varieties,
-            many=True
-        )
-
-        return Response(
-            serializer.data,
-            status=status.HTTP_200_OK
-        )
-
-    def post(self, request):
-        serializer = VarietySerializer(
-            data=request.data
-        )
-
-        if serializer.is_valid():
-            serializer.save()
-
-            return Response(
-                serializer.data,
-                status=status.HTTP_201_CREATED
-            )
-
-        return Response(
-            serializer.errors,
-            status=status.HTTP_400_BAD_REQUEST
-        )
-
-
-class VarietyDetailAPIView(APIView):
-
-    def get_object(self, pk):
-        return get_object_or_404(
-            BeejVariety,
-            pk=pk,
-            is_active=True
-        )
-
-    def put(self, request, pk):
-        variety = self.get_object(pk)
-
-        serializer = VarietySerializer(
-            variety,
-            data=request.data
-        )
-
-        if serializer.is_valid():
-            serializer.save()
-
-            return Response(
-                serializer.data,
-                status=status.HTTP_200_OK
-            )
-
-        return Response(
-            serializer.errors,
-            status=status.HTTP_400_BAD_REQUEST
-        )
-
-    def delete(self, request, pk):
-        variety = self.get_object(pk)
-
-        variety.is_active = False
-        variety.save(update_fields=["is_active"])
-
-        return Response(
-            {
-                "status": True,
-                "message": "Variety deleted successfully"
-            },
-            status=status.HTTP_200_OK
-        )
-
-class StandardListAPIView(APIView):
-
-    def get(self, request):
-        standards = BeejStandard.objects.select_related("variety").all()
-        serializer = StandardSerializer(standards, many=True)
-        return Response(serializer.data)
-
-    def post(self, request):
-        serializer = StandardSerializer(data=request.data)
-
-        if serializer.is_valid():
-            serializer.save()
-            return Response(
-                serializer.data,
-                status=status.HTTP_201_CREATED
-            )
-
-        return Response(
-            serializer.errors,
-            status=status.HTTP_400_BAD_REQUEST
-        )
-
-
-class StandardDetailAPIView(APIView):
-
-    def get_object(self, pk):
-        return get_object_or_404(
-            BeejStandard.objects.select_related("variety"),
-            pk=pk
-        )
-
-    def get(self, request, pk):
-        standard = self.get_object(pk)
-        serializer = StandardSerializer(standard)
-        return Response(serializer.data)
-
-    def put(self, request, pk):
-        standard = self.get_object(pk)
-        serializer = StandardSerializer(
-            standard,
-            data=request.data
-        )
-    
-        if serializer.is_valid():
-            serializer.save()
-            return Response({
-                "status": True,
-                "message": "Standard updated successfully",
-                "data": serializer.data
-            })
-    
-        return Response(
-            serializer.errors,
-            status=status.HTTP_400_BAD_REQUEST
-        )
-    
-    
-    def delete(self, request, pk):
-        standard = self.get_object(pk)
-        standard.delete()
-    
-        return Response(
-            {
-                "status": True,
-                "message": "Standard deleted successfully"
-            },
-            status=status.HTTP_200_OK
-        )
-
-class PurchaseListCreateAPIView(ListCreateAPIView):
-
-    serializer_class = PurchaseSerializer
-
-    queryset = (
-        BeejPurchase.objects
-        .select_related("variety")
-        .all()
-    )
-
-
-class PurchaseDetailAPIView(DestroyAPIView):
-
-    serializer_class = PurchaseSerializer
-
-    queryset = BeejPurchase.objects.all()
-
-
-class AllocationListCreateAPIView(ListCreateAPIView):
-
-    serializer_class = AllocationSerializer
-
-    queryset = (
-        BeejAllocation.objects
-        .select_related(
-            "centre",
-            "variety"
-        )
-        .all()
-    )
-
-
-class AllocationDetailAPIView(DestroyAPIView):
-
-    serializer_class = AllocationSerializer
-
-    queryset = BeejAllocation.objects.all()
-
-
-class DistributionListCreateAPIView(ListCreateAPIView):
-
-    serializer_class = DistributionSerializer
-
-    queryset = (
-        BeejFarmerDistribution.objects
-        .select_related(
-            "centre",
-            "variety"
-        )
-        .all()
-    )
-
-
-class DistributionDetailAPIView(DestroyAPIView):
-
-    serializer_class = DistributionSerializer
-
-    queryset = BeejFarmerDistribution.objects.all()
-    
-    
-    
-    
-    
-    
-    
-    
     
 from rest_framework import status
 from rest_framework.views import APIView
@@ -3189,145 +2484,7 @@ class MonthReportDetailAPIView(APIView):
         )
        
        
-from django.db import transaction
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from .models import KisanPersonalLandDetails, KisanPlanTechnicalBankDetails, KisanApplicationDocuments
-from .serializers import KisanPersonalLandDetailsSerializer, KisanPlanTechnicalBankDetailsSerializer, KisanApplicationDocumentsSerializer
 
-
-class KisanApplicationAPIView(APIView):
-
-    @transaction.atomic
-    def post(self, request):
-        serializer = KisanPersonalLandDetailsSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response({"success": False, "errors": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
-
-        personal = serializer.save()
-        form_id = personal.form_id
-        plan = KisanPlanTechnicalBankDetails.objects.get(form_id=form_id)
-        application = KisanApplicationDocuments.objects.get(form_id=form_id)
-
-        return Response({
-            "success": True,
-            "message": "Kisan application created successfully.",
-            "form_id": form_id,
-            "data": {
-                "personal": KisanPersonalLandDetailsSerializer(personal).data,
-                "plan_technical_bank": KisanPlanTechnicalBankDetailsSerializer(plan).data,
-                "application_documents": KisanApplicationDocumentsSerializer(application).data
-            }
-        }, status=status.HTTP_201_CREATED)
-
-    def get(self, request):
-        form_id = request.query_params.get("form_id")
-
-        if form_id:
-            try:
-                personal = KisanPersonalLandDetails.objects.get(form_id=form_id)
-                plan = KisanPlanTechnicalBankDetails.objects.get(form_id=form_id)
-                application = KisanApplicationDocuments.objects.get(form_id=form_id)
-            except (KisanPersonalLandDetails.DoesNotExist, KisanPlanTechnicalBankDetails.DoesNotExist, KisanApplicationDocuments.DoesNotExist):
-                return Response({"success": False, "message": "Application not found."}, status=status.HTTP_404_NOT_FOUND)
-
-            return Response({
-                "success": True,
-                "form_id": form_id,
-                "data": {
-                    "personal": KisanPersonalLandDetailsSerializer(personal).data,
-                    "plan_technical_bank": KisanPlanTechnicalBankDetailsSerializer(plan).data,
-                    "application_documents": KisanApplicationDocumentsSerializer(application).data
-                }
-            }, status=status.HTTP_200_OK)
-
-        personal_records = KisanPersonalLandDetails.objects.all().order_by("-id")
-        result = []
-
-        for personal in personal_records:
-            form_id = personal.form_id
-            plan = KisanPlanTechnicalBankDetails.objects.filter(form_id=form_id).first()
-            application = KisanApplicationDocuments.objects.filter(form_id=form_id).first()
-
-            result.append({
-                "form_id": form_id,
-                "personal": KisanPersonalLandDetailsSerializer(personal).data,
-                "plan_technical_bank": KisanPlanTechnicalBankDetailsSerializer(plan).data if plan else None,
-                "application_documents": KisanApplicationDocumentsSerializer(application).data if application else None
-            })
-
-        return Response({"success": True, "count": len(result), "data": result}, status=status.HTTP_200_OK)
-
-
-class KisanPersonalLandDetailsUpdateAPIView(APIView):
-
-    @transaction.atomic
-    def put(self, request):
-        form_id = request.data.get("form_id")
-
-        if not form_id:
-            return Response({"success": False, "message": "form_id is required."}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
-            instance = KisanPersonalLandDetails.objects.get(form_id=form_id)
-        except KisanPersonalLandDetails.DoesNotExist:
-            return Response({"success": False, "message": "Personal land details not found."}, status=status.HTTP_404_NOT_FOUND)
-
-        serializer = KisanPersonalLandDetailsSerializer(instance, data=request.data, partial=True)
-
-        if not serializer.is_valid():
-            return Response({"success": False, "errors": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
-
-        serializer.save()
-        return Response({"success": True, "message": "Personal and land details updated successfully.", "data": serializer.data}, status=status.HTTP_200_OK)
-
-
-class KisanPlanTechnicalBankUpdateAPIView(APIView):
-
-    @transaction.atomic
-    def put(self, request):
-        form_id = request.data.get("form_id")
-
-        if not form_id:
-            return Response({"success": False, "message": "form_id is required."}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
-            instance = KisanPlanTechnicalBankDetails.objects.get(form_id=form_id)
-        except KisanPlanTechnicalBankDetails.DoesNotExist:
-            return Response({"success": False, "message": "Plan technical bank details not found."}, status=status.HTTP_404_NOT_FOUND)
-
-        serializer = KisanPlanTechnicalBankDetailsSerializer(instance, data=request.data, partial=True)
-
-        if not serializer.is_valid():
-            return Response({"success": False, "errors": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
-
-        serializer.save()
-        return Response({"success": True, "message": "Plan, technical and bank details updated successfully.", "data": serializer.data}, status=status.HTTP_200_OK)
-
-
-class KisanApplicationDocumentsUpdateAPIView(APIView):
-
-    @transaction.atomic
-    def put(self, request):
-        form_id = request.data.get("form_id")
-
-        if not form_id:
-            return Response({"success": False, "message": "form_id is required."}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
-            instance = KisanApplicationDocuments.objects.get(form_id=form_id)
-        except KisanApplicationDocuments.DoesNotExist:
-            return Response({"success": False, "message": "Application documents not found."}, status=status.HTTP_404_NOT_FOUND)
-
-        serializer = KisanApplicationDocumentsSerializer(instance, data=request.data, partial=True)
-
-        if not serializer.is_valid():
-            return Response({"success": False, "errors": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
-
-        serializer.save()
-        return Response({"success": True, "message": "Application and documents updated successfully.", "data": serializer.data}, status=status.HTTP_200_OK) 
-        
 from .models import CenterLink,CenterLinkDetail
 from .serializers import CenterLinkSerializer,CenterLinkDetailSerializer
         
@@ -3825,808 +2982,7 @@ class MonthAttendanceReportDetailAPIView(APIView):
             status=status.HTTP_204_NO_CONTENT
         )
         
-from .models import (
-    KiwiPersonalDetails,
-    KiwiPlanLandBankDetails,
-    KiwiApplicationDocuments,
-)
 
-from .serializers import (
-    KiwiPersonalDetailsSerializer,
-    KiwiPlanLandBankDetailsSerializer,
-    KiwiApplicationDocumentsSerializer,
-)
-
-
-class KiwiApplicationAPIView(APIView):
-
-    @transaction.atomic
-    def post(self, request):
-
-        serializer = KiwiPersonalDetailsSerializer(
-            data=request.data
-        )
-
-        if not serializer.is_valid():
-
-            return Response(
-                {
-                    "success": False,
-                    "errors": serializer.errors
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        personal = serializer.save()
-
-        form_id = personal.form_id
-
-        plan = KiwiPlanLandBankDetails.objects.get(
-            form_id=form_id
-        )
-
-        application = KiwiApplicationDocuments.objects.get(
-            form_id=form_id
-        )
-
-        return Response(
-            {
-                "success": True,
-                "message": "Kiwi application created successfully.",
-                "form_id": form_id,
-                "data": {
-                    "personal": KiwiPersonalDetailsSerializer(
-                        personal
-                    ).data,
-
-                    "plan_land_bank": KiwiPlanLandBankDetailsSerializer(
-                        plan
-                    ).data,
-
-                    "application_documents": KiwiApplicationDocumentsSerializer(
-                        application
-                    ).data
-                }
-            },
-            status=status.HTTP_201_CREATED
-        )
-
-    def get(self, request):
-
-        form_id = request.query_params.get("form_id")
-
-        # ====================================================
-        # GET SINGLE APPLICATION
-        # ====================================================
-
-        if form_id:
-
-            try:
-
-                personal = KiwiPersonalDetails.objects.get(
-                    form_id=form_id
-                )
-
-                plan = KiwiPlanLandBankDetails.objects.get(
-                    form_id=form_id
-                )
-
-                application = KiwiApplicationDocuments.objects.get(
-                    form_id=form_id
-                )
-
-            except (
-                KiwiPersonalDetails.DoesNotExist,
-                KiwiPlanLandBankDetails.DoesNotExist,
-                KiwiApplicationDocuments.DoesNotExist
-            ):
-
-                return Response(
-                    {
-                        "success": False,
-                        "message": "Application not found."
-                    },
-                    status=status.HTTP_404_NOT_FOUND
-                )
-
-            return Response(
-                {
-                    "success": True,
-                    "form_id": form_id,
-                    "data": {
-                        "personal": KiwiPersonalDetailsSerializer(
-                            personal
-                        ).data,
-
-                        "plan_land_bank": KiwiPlanLandBankDetailsSerializer(
-                            plan
-                        ).data,
-
-                        "application_documents": KiwiApplicationDocumentsSerializer(
-                            application
-                        ).data
-                    }
-                },
-                status=status.HTTP_200_OK
-            )
-
-        # ====================================================
-        # GET ALL APPLICATIONS
-        # ====================================================
-
-        personal_records = (
-            KiwiPersonalDetails.objects
-            .all()
-            .order_by("-id")
-        )
-
-        result = []
-
-        for personal in personal_records:
-
-            form_id = personal.form_id
-
-            plan = (
-                KiwiPlanLandBankDetails.objects
-                .filter(form_id=form_id)
-                .first()
-            )
-
-            application = (
-                KiwiApplicationDocuments.objects
-                .filter(form_id=form_id)
-                .first()
-            )
-
-            result.append(
-                {
-                    "form_id": form_id,
-
-                    "personal": KiwiPersonalDetailsSerializer(
-                        personal
-                    ).data,
-
-                    "plan_land_bank": (
-                        KiwiPlanLandBankDetailsSerializer(
-                            plan
-                        ).data
-                        if plan else None
-                    ),
-
-                    "application_documents": (
-                        KiwiApplicationDocumentsSerializer(
-                            application
-                        ).data
-                        if application else None
-                    )
-                }
-            )
-
-        return Response(
-            {
-                "success": True,
-                "count": len(result),
-                "data": result
-            },
-            status=status.HTTP_200_OK
-        )
-        
-class KiwiPersonalDetailsUpdateAPIView(APIView):
-
-    @transaction.atomic
-    def put(self, request):
-
-        form_id = request.data.get("form_id")
-
-        if not form_id:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "form_id is required."
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        try:
-
-            instance = KiwiPersonalDetails.objects.get(
-                form_id=form_id
-            )
-
-        except KiwiPersonalDetails.DoesNotExist:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "Personal details not found."
-                },
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        serializer = KiwiPersonalDetailsSerializer(
-            instance,
-            data=request.data,
-            partial=True
-        )
-
-        if not serializer.is_valid():
-
-            return Response(
-                {
-                    "success": False,
-                    "errors": serializer.errors
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        serializer.save()
-
-        return Response(
-            {
-                "success": True,
-                "message": "Personal details updated successfully.",
-                "data": serializer.data
-            },
-            status=status.HTTP_200_OK
-        )
-        
-class KiwiPlanLandBankUpdateAPIView(APIView):
-
-    @transaction.atomic
-    def put(self, request):
-
-        form_id = request.data.get("form_id")
-
-        if not form_id:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "form_id is required."
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        try:
-
-            instance = KiwiPlanLandBankDetails.objects.get(
-                form_id=form_id
-            )
-
-        except KiwiPlanLandBankDetails.DoesNotExist:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "Plan, land and bank details not found."
-                },
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        serializer = KiwiPlanLandBankDetailsSerializer(
-            instance,
-            data=request.data,
-            partial=True
-        )
-
-        if not serializer.is_valid():
-
-            return Response(
-                {
-                    "success": False,
-                    "errors": serializer.errors
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        serializer.save()
-
-        return Response(
-            {
-                "success": True,
-                "message": "Plan, land and bank details updated successfully.",
-                "data": serializer.data
-            },
-            status=status.HTTP_200_OK
-        )
-        
-class KiwiApplicationDocumentsUpdateAPIView(APIView):
-
-    @transaction.atomic
-    def put(self, request):
-
-        form_id = request.data.get("form_id")
-
-        if not form_id:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "form_id is required."
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        try:
-
-            instance = KiwiApplicationDocuments.objects.get(
-                form_id=form_id
-            )
-
-        except KiwiApplicationDocuments.DoesNotExist:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "Application documents not found."
-                },
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        serializer = KiwiApplicationDocumentsSerializer(
-            instance,
-            data=request.data,
-            partial=True
-        )
-
-        if not serializer.is_valid():
-
-            return Response(
-                {
-                    "success": False,
-                    "errors": serializer.errors
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        serializer.save()
-
-        return Response(
-            {
-                "success": True,
-                "message": "Application and documents updated successfully.",
-                "data": serializer.data
-            },
-            status=status.HTTP_200_OK
-        )
-
-
-from .models import (
-    DragonPersonalDetails,
-    DragonPlanLandBankDetails,
-    DragonApplicationDocuments,
-)
-
-from .serializers import (
-    DragonPersonalDetailsSerializer,
-    DragonPlanLandBankDetailsSerializer,
-    DragonApplicationDocumentsSerializer,
-)
-
-
-class DragonApplicationAPIView(APIView):
-
-    @transaction.atomic
-    def post(self, request):
-
-        serializer = DragonPersonalDetailsSerializer(
-            data=request.data
-        )
-
-        if not serializer.is_valid():
-
-            return Response(
-                {
-                    "success": False,
-                    "errors": serializer.errors
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        personal = serializer.save()
-
-        form_id = personal.form_id
-
-        plan = DragonPlanLandBankDetails.objects.get(
-            form_id=form_id
-        )
-
-        application = DragonApplicationDocuments.objects.get(
-            form_id=form_id
-        )
-
-        return Response(
-            {
-                "success": True,
-                "message": "Dragon application created successfully.",
-                "form_id": form_id,
-                "data": {
-                    "personal": DragonPersonalDetailsSerializer(
-                        personal
-                    ).data,
-
-                    "plan_land_bank": DragonPlanLandBankDetailsSerializer(
-                        plan
-                    ).data,
-
-                    "application_documents": DragonApplicationDocumentsSerializer(
-                        application
-                    ).data
-                }
-            },
-            status=status.HTTP_201_CREATED
-        )
-
-    def get(self, request):
-
-        form_id = request.query_params.get("form_id")
-
-        # ====================================================
-        # GET SINGLE APPLICATION
-        # ====================================================
-
-        if form_id:
-
-            try:
-
-                personal = DragonPersonalDetails.objects.get(
-                    form_id=form_id
-                )
-
-                plan = DragonPlanLandBankDetails.objects.get(
-                    form_id=form_id
-                )
-
-                application = DragonApplicationDocuments.objects.get(
-                    form_id=form_id
-                )
-
-            except (
-                DragonPersonalDetails.DoesNotExist,
-                DragonPlanLandBankDetails.DoesNotExist,
-                DragonApplicationDocuments.DoesNotExist
-            ):
-
-                return Response(
-                    {
-                        "success": False,
-                        "message": "Application not found."
-                    },
-                    status=status.HTTP_404_NOT_FOUND
-                )
-
-            return Response(
-                {
-                    "success": True,
-                    "form_id": form_id,
-                    "data": {
-                        "personal": DragonPersonalDetailsSerializer(
-                            personal
-                        ).data,
-
-                        "plan_land_bank": DragonPlanLandBankDetailsSerializer(
-                            plan
-                        ).data,
-
-                        "application_documents": DragonApplicationDocumentsSerializer(
-                            application
-                        ).data
-                    }
-                },
-                status=status.HTTP_200_OK
-            )
-
-        # ====================================================
-        # GET ALL APPLICATIONS
-        # ====================================================
-
-        personal_records = (
-            DragonPersonalDetails.objects
-            .all()
-            .order_by("-id")
-        )
-
-        result = []
-
-        for personal in personal_records:
-
-            form_id = personal.form_id
-
-            plan = (
-                DragonPlanLandBankDetails.objects
-                .filter(form_id=form_id)
-                .first()
-            )
-
-            application = (
-                DragonApplicationDocuments.objects
-                .filter(form_id=form_id)
-                .first()
-            )
-
-            result.append(
-                {
-                    "form_id": form_id,
-
-                    "personal": DragonPersonalDetailsSerializer(
-                        personal
-                    ).data,
-
-                    "plan_land_bank": (
-                        DragonPlanLandBankDetailsSerializer(
-                            plan
-                        ).data
-                        if plan else None
-                    ),
-
-                    "application_documents": (
-                        DragonApplicationDocumentsSerializer(
-                            application
-                        ).data
-                        if application else None
-                    )
-                }
-            )
-
-        return Response(
-            {
-                "success": True,
-                "count": len(result),
-                "data": result
-            },
-            status=status.HTTP_200_OK
-        )
-
-
-class DragonPersonalDetailsUpdateAPIView(APIView):
-
-    @transaction.atomic
-    def put(self, request):
-
-        form_id = request.data.get("form_id")
-
-        if not form_id:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "form_id is required."
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        try:
-
-            instance = DragonPersonalDetails.objects.get(
-                form_id=form_id
-            )
-
-        except DragonPersonalDetails.DoesNotExist:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "Personal details not found."
-                },
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        serializer = DragonPersonalDetailsSerializer(
-            instance,
-            data=request.data,
-            partial=True
-        )
-
-        if not serializer.is_valid():
-
-            return Response(
-                {
-                    "success": False,
-                    "errors": serializer.errors
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        serializer.save()
-
-        return Response(
-            {
-                "success": True,
-                "message": "Personal details updated successfully.",
-                "data": serializer.data
-            },
-            status=status.HTTP_200_OK
-        )
-
-
-class DragonPlanLandBankUpdateAPIView(APIView):
-
-    @transaction.atomic
-    def put(self, request):
-
-        form_id = request.data.get("form_id")
-
-        if not form_id:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "form_id is required."
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        try:
-
-            instance = DragonPlanLandBankDetails.objects.get(
-                form_id=form_id
-            )
-
-        except DragonPlanLandBankDetails.DoesNotExist:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "Plan, land and bank details not found."
-                },
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        serializer = DragonPlanLandBankDetailsSerializer(
-            instance,
-            data=request.data,
-            partial=True
-        )
-
-        if not serializer.is_valid():
-
-            return Response(
-                {
-                    "success": False,
-                    "errors": serializer.errors
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        serializer.save()
-
-        return Response(
-            {
-                "success": True,
-                "message": "Plan, land and bank details updated successfully.",
-                "data": serializer.data
-            },
-            status=status.HTTP_200_OK
-        )
-
-
-class DragonApplicationDocumentsUpdateAPIView(APIView):
-
-    @transaction.atomic
-    def put(self, request):
-
-        form_id = request.data.get("form_id")
-
-        if not form_id:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "form_id is required."
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        try:
-
-            instance = DragonApplicationDocuments.objects.get(
-                form_id=form_id
-            )
-
-        except DragonApplicationDocuments.DoesNotExist:
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "Application documents not found."
-                },
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        serializer = DragonApplicationDocumentsSerializer(
-            instance,
-            data=request.data,
-            partial=True
-        )
-
-        if not serializer.is_valid():
-
-            return Response(
-                {
-                    "success": False,
-                    "errors": serializer.errors
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        serializer.save()
-
-        return Response(
-            {
-                "success": True,
-                "message": "Application and documents updated successfully.",
-                "data": serializer.data
-            },
-            status=status.HTTP_200_OK
-        )
-        
-class AllKisanApplicationsAPIView(APIView):
-
-    def get(self, request):
-
-        data = {
-            "kisan": {
-                "personal_land": KisanPersonalLandDetailsSerializer(
-                    KisanPersonalLandDetails.objects.all(),
-                    many=True
-                ).data,
-
-                "plan_technical_bank": KisanPlanTechnicalBankDetailsSerializer(
-                    KisanPlanTechnicalBankDetails.objects.all(),
-                    many=True
-                ).data,
-
-                "documents": KisanApplicationDocumentsSerializer(
-                    KisanApplicationDocuments.objects.all(),
-                    many=True
-                ).data,
-            },
-
-            "kiwi": {
-                "personal": KiwiPersonalDetailsSerializer(
-                    KiwiPersonalDetails.objects.all(),
-                    many=True
-                ).data,
-
-                "plan_land_bank": KiwiPlanLandBankDetailsSerializer(
-                    KiwiPlanLandBankDetails.objects.all(),
-                    many=True
-                ).data,
-
-                "documents": KiwiApplicationDocumentsSerializer(
-                    KiwiApplicationDocuments.objects.all(),
-                    many=True
-                ).data,
-            },
-
-            "dragon": {
-                "personal": DragonPersonalDetailsSerializer(
-                    DragonPersonalDetails.objects.all(),
-                    many=True
-                ).data,
-
-                "plan_land_bank": DragonPlanLandBankDetailsSerializer(
-                    DragonPlanLandBankDetails.objects.all(),
-                    many=True
-                ).data,
-
-                "documents": DragonApplicationDocumentsSerializer(
-                    DragonApplicationDocuments.objects.all(),
-                    many=True
-                ).data,
-            },
-        }
-
-        return Response(
-            {
-                "status": True,
-                "message": "All application data fetched successfully.",
-                "data": data
-            },
-            status=status.HTTP_200_OK
-        )
-        
         
 class BillingReportComponentPagenoAPIView(APIView):
 
@@ -5181,3 +3537,1674 @@ class YojanaBudgetReportAPIView(APIView):
             },
             status=status.HTTP_200_OK
         )
+        
+
+class FencingLandDetailsAPIView(APIView):
+
+    # GET - all records
+    def get(self, request):
+
+        records = FencingLandDetails.objects.all().order_by("-id")
+
+        serializer = FencingLandDetailsSerializer(
+            records,
+            many=True
+        )
+
+        return Response(
+            {
+                "success": True,
+                "data": serializer.data
+            },
+            status=status.HTTP_200_OK
+        )
+
+    # POST - single OR multiple
+    def post(self, request):
+
+        data = request.data
+
+        # Multiple records
+        if isinstance(data, list):
+
+            serializer = FencingLandDetailsSerializer(
+                data=data,
+                many=True
+            )
+
+            if serializer.is_valid():
+                serializer.save()
+
+                return Response(
+                    {
+                        "success": True,
+                        "message": "Records created successfully",
+                        "data": serializer.data
+                    },
+                    status=status.HTTP_201_CREATED
+                )
+
+            return Response(
+                {
+                    "success": False,
+                    "errors": serializer.errors
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Single record
+        serializer = FencingLandDetailsSerializer(
+            data=data
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+
+            return Response(
+                {
+                    "success": True,
+                    "message": "Record created successfully",
+                    "data": serializer.data
+                },
+                status=status.HTTP_201_CREATED
+            )
+
+        return Response(
+            {
+                "success": False,
+                "errors": serializer.errors
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # PUT - id from request data
+    def put(self, request):
+
+        record_id = request.data.get("id")
+
+        if not record_id:
+            return Response(
+                {
+                    "success": False,
+                    "message": "id is required"
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            record = FencingLandDetails.objects.get(
+                id=record_id
+            )
+        except FencingLandDetails.DoesNotExist:
+            return Response(
+                {
+                    "success": False,
+                    "message": "Record not found"
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = FencingLandDetailsSerializer(
+            record,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+
+            return Response(
+                {
+                    "success": True,
+                    "message": "Record updated successfully",
+                    "data": serializer.data
+                },
+                status=status.HTTP_200_OK
+            )
+
+        return Response(
+            {
+                "success": False,
+                "errors": serializer.errors
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # DELETE - single OR multiple
+    def delete(self, request):
+
+        ids = request.data.get("ids")
+
+        # Single ID support
+        if not ids:
+            record_id = request.data.get("id")
+
+            if record_id:
+                ids = [record_id]
+
+        if not ids:
+            return Response(
+                {
+                    "success": False,
+                    "message": "id or ids is required"
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not isinstance(ids, list):
+            ids = [ids]
+
+        deleted_count, _ = FencingLandDetails.objects.filter(
+            id__in=ids
+        ).delete()
+
+        return Response(
+            {
+                "success": True,
+                "message": f"{deleted_count} record(s) deleted successfully"
+            },
+            status=status.HTTP_200_OK
+        )
+        
+        
+        
+        
+from .models import (
+    VermicompostKisanPersonalDetails,
+    VermicompostExpenseDetails
+)
+
+from .serializers import (
+    VermicompostKisanPersonalDetailsSerializer,
+    VermicompostExpenseDetailsSerializer
+)
+
+
+class VermicompostKisanDetailsAPIView(APIView):
+
+    # ==========================================================
+    # POST
+    # ==========================================================
+
+    def post(self, request):
+
+        full_name = request.data.get("full_name")
+        mob = request.data.get("mob")
+        center_name = request.data.get("center_name")
+        village = request.data.get("village")
+       
+    
+        if not full_name or not mob or not center_name or not village:
+            return Response(
+                {
+                    "error": "full_name, mob, center_name, village and dist are required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+    
+        with transaction.atomic():
+    
+            personal = VermicompostKisanPersonalDetails.objects.create(
+                full_name=full_name,
+                mob=mob,
+                center_name=center_name,
+                village=village
+            )
+    
+            expense = VermicompostExpenseDetails.objects.filter(
+                form_id=personal.form_id
+            ).first()
+    
+        return Response(
+            {
+                "message": "Vermicompost Kisan application created successfully.",
+                "form_id": personal.form_id,
+    
+                "personal_details":
+                    VermicompostKisanPersonalDetailsSerializer(
+                        personal,
+                        context={"request": request}
+                    ).data,
+    
+                "expense_details":
+                    VermicompostExpenseDetailsSerializer(
+                        expense
+                    ).data if expense else None
+            },
+            status=status.HTTP_201_CREATED
+        )
+
+    # ==========================================================
+    # GET
+    # ==========================================================
+
+    def get(self, request):
+
+        form_id = request.query_params.get("form_id")
+        center_name = request.query_params.get("center_name")
+
+        # ------------------------------------------------------
+        # GET SINGLE BY FORM ID
+        # ------------------------------------------------------
+
+        if form_id:
+
+            personal = VermicompostKisanPersonalDetails.objects.filter(
+                form_id=form_id,
+                center_name=center_name
+            ).first()
+
+            expense = VermicompostExpenseDetails.objects.filter(
+                form_id=form_id
+            ).first()
+
+            if not personal and not expense:
+                return Response(
+                    {
+                        "error": "Vermicompost Kisan application not found."
+                    },
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            personal_data = None
+            expense_data = None
+
+            if personal:
+                personal_data = VermicompostKisanPersonalDetailsSerializer(
+                    personal,
+                    context={"request": request}
+                ).data
+
+            if expense:
+                expense_data = VermicompostExpenseDetailsSerializer(
+                    expense
+                ).data
+
+            return Response(
+                {
+                    "form_id": form_id,
+                    "center_name": center_name,
+                    "personal_details": personal_data,
+                    "expense_details": expense_data
+                },
+                status=status.HTTP_200_OK
+            )
+
+        # ------------------------------------------------------
+        # GET ALL / FILTER BY CENTER
+        # ------------------------------------------------------
+
+        queryset = VermicompostKisanPersonalDetails.objects.all()
+
+        if center_name:
+            queryset = queryset.filter(
+                center_name=center_name
+            )
+
+        personal_records = queryset.order_by("-id")
+
+        response_data = []
+
+        for personal in personal_records:
+
+            expense = VermicompostExpenseDetails.objects.filter(
+                form_id=personal.form_id
+            ).first()
+
+            response_data.append(
+                {
+                    "form_id": personal.form_id,
+
+                    "personal_details":
+                        VermicompostKisanPersonalDetailsSerializer(
+                            personal,
+                            context={"request": request}
+                        ).data,
+
+                    "expense_details":
+                        VermicompostExpenseDetailsSerializer(
+                            expense
+                        ).data if expense else None
+                }
+            )
+
+        return Response(
+            response_data,
+            status=status.HTTP_200_OK
+        )
+
+    # ==========================================================
+    # PUT
+    # ==========================================================
+
+    def put(self, request):
+
+        form_id = request.data.get("form_id")
+
+        if not form_id:
+            return Response(
+                {
+                    "error": "form_id is required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        personal = VermicompostKisanPersonalDetails.objects.filter(
+            form_id=form_id
+        ).first()
+
+        if not personal:
+            return Response(
+                {
+                    "error": "Vermicompost Kisan application not found."
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        expense = VermicompostExpenseDetails.objects.filter(
+            form_id=form_id
+        ).first()
+
+        # Safety for old records
+        if not expense:
+            expense = VermicompostExpenseDetails.objects.create(
+                form_id=form_id
+            )
+
+        with transaction.atomic():
+
+            # --------------------------------------------------
+            # UPDATE PERSONAL TABLE
+            # --------------------------------------------------
+
+            personal_serializer = (
+                VermicompostKisanPersonalDetailsSerializer(
+                    personal,
+                    data=request.data,
+                    partial=True,
+                    context={"request": request}
+                )
+            )
+
+            personal_serializer.is_valid(
+                raise_exception=True
+            )
+
+            personal_serializer.save()
+
+            # --------------------------------------------------
+            # UPDATE EXPENSE TABLE
+            # --------------------------------------------------
+
+            expense_serializer = (
+                VermicompostExpenseDetailsSerializer(
+                    expense,
+                    data=request.data,
+                    partial=True
+                )
+            )
+
+            expense_serializer.is_valid(
+                raise_exception=True
+            )
+
+            expense_serializer.save()
+
+        return Response(
+            {
+                "message": "Vermicompost Kisan application updated successfully.",
+                "form_id": form_id,
+
+                "personal_details":
+                    personal_serializer.data,
+
+                "expense_details":
+                    expense_serializer.data
+            },
+            status=status.HTTP_200_OK
+        )
+
+    # ==========================================================
+    # DELETE - MULTIPLE
+    # ==========================================================
+
+    def delete(self, request):
+
+        form_ids = request.data.get("form_ids")
+
+        if not form_ids:
+            return Response(
+                {
+                    "error": "form_ids is required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not isinstance(form_ids, list):
+            return Response(
+                {
+                    "error": "form_ids must be a list."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        deleted_form_ids = []
+        not_found_form_ids = []
+
+        with transaction.atomic():
+
+            for form_id in form_ids:
+
+                personal = (
+                    VermicompostKisanPersonalDetails.objects
+                    .filter(form_id=form_id)
+                    .first()
+                )
+
+                expense = (
+                    VermicompostExpenseDetails.objects
+                    .filter(form_id=form_id)
+                    .first()
+                )
+
+                if not personal and not expense:
+                    not_found_form_ids.append(form_id)
+                    continue
+
+                # Delete expense first
+                if expense:
+                    expense.delete()
+
+                # Delete personal
+                if personal:
+                    personal.delete()
+
+                deleted_form_ids.append(form_id)
+
+        return Response(
+            {
+                "message": "Vermicompost Kisan applications deleted successfully.",
+                "deleted_form_ids": deleted_form_ids,
+                "not_found_form_ids": not_found_form_ids,
+                "deleted_count": len(deleted_form_ids)
+            },
+            status=status.HTTP_200_OK
+        )
+      
+      
+from .models import (
+    DragonFruitKishanAvedan,
+    DragonFruitKishanAvedanDocAndDetail,
+)
+
+from .serializers import (
+    DragonFruitKishanAvedanSerializer,
+    DragonFruitKishanAvedanDocAndDetailSerializer,
+)  
+class DragonFruitKishanAvedanAPIView(APIView):
+
+    # ==========================================================
+    # POST
+    # ==========================================================
+
+    def post(self, request):
+
+        farmer_name = request.data.get("farmer_name")
+        mobile = request.data.get("mobile")
+     
+        center_name = request.data.get("center_name")
+
+        if not farmer_name or not mobile  or not center_name:
+            return Response(
+                {
+                    "error": "farmer_name, mobile,  and center_name are required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        with transaction.atomic():
+
+            personal = DragonFruitKishanAvedan.objects.create(
+                farmer_name=farmer_name,
+                mobile=mobile,
+             
+                center_name=center_name
+            )
+
+            doc = DragonFruitKishanAvedanDocAndDetail.objects.create(
+                form_id=personal.form_id
+            )
+
+        return Response(
+            {
+                "message": "Dragon Fruit Kisan application created successfully.",
+                "form_id": personal.form_id,
+
+                "personal_details": {
+                    "form_id": personal.form_id,
+                    "farmer_name": personal.farmer_name,
+                    "mobile": personal.mobile,
+                    "aadhaar": personal.aadhaar,
+                    "center_name": personal.center_name
+                },
+
+                "document_details": {
+                    "form_id": doc.form_id
+                }
+            },
+            status=status.HTTP_201_CREATED
+        )
+        
+    # ==========================================================
+# GET
+# ==========================================================
+
+    def get(self, request):
+
+        center_name = request.query_params.get("center_name")
+    
+        # ==========================================================
+        # GET BY CENTER NAME
+        # ==========================================================
+    
+        if center_name:
+    
+            personal_records = (
+                DragonFruitKishanAvedan.objects
+                .filter(center_name=center_name)
+                .order_by("-id")
+            )
+    
+            if not personal_records.exists():
+                return Response(
+                    {
+                        "error": "Dragon Fruit Kisan application not found."
+                    },
+                    status=status.HTTP_404_NOT_FOUND
+                )
+    
+            response_data = []
+    
+            for personal in personal_records:
+    
+                doc_detail = (
+                    DragonFruitKishanAvedanDocAndDetail.objects
+                    .filter(form_id=personal.form_id)
+                    .first()
+                )
+    
+                response_data.append(
+                    {
+                        "form_id": personal.form_id,
+    
+                        "personal_details":
+                            DragonFruitKishanAvedanSerializer(
+                                personal
+                            ).data,
+    
+                        "document_details":
+                            DragonFruitKishanAvedanDocAndDetailSerializer(
+                                doc_detail
+                            ).data if doc_detail else None
+                    }
+                )
+    
+            return Response(
+                {
+                    "center_name": center_name,
+                    "data": response_data
+                },
+                status=status.HTTP_200_OK
+            )
+    
+        # ==========================================================
+        # GET ALL
+        # ==========================================================
+    
+        personal_records = (
+            DragonFruitKishanAvedan.objects
+            .all()
+            .order_by("-id")
+        )
+    
+        response_data = []
+    
+        for personal in personal_records:
+    
+            doc_detail = (
+                DragonFruitKishanAvedanDocAndDetail.objects
+                .filter(form_id=personal.form_id)
+                .first()
+            )
+    
+            response_data.append(
+                {
+                    "form_id": personal.form_id,
+    
+                    "personal_details":
+                        DragonFruitKishanAvedanSerializer(
+                            personal
+                        ).data,
+    
+                    "document_details":
+                        DragonFruitKishanAvedanDocAndDetailSerializer(
+                            doc_detail
+                        ).data if doc_detail else None
+                }
+            )
+    
+        return Response(
+            response_data,
+            status=status.HTTP_200_OK
+        )
+    # ==========================================================
+# DELETE - MULTIPLE
+# ==========================================================
+
+    def delete(self, request):
+    
+        form_ids = request.data.get("form_ids")
+    
+        if not form_ids:
+            return Response(
+                {
+                    "error": "form_ids is required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+    
+        if not isinstance(form_ids, list):
+            return Response(
+                {
+                    "error": "form_ids must be a list."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+    
+        deleted_form_ids = []
+        not_found_form_ids = []
+    
+        with transaction.atomic():
+    
+            for form_id in form_ids:
+    
+                personal = (
+                    DragonFruitKishanAvedan.objects
+                    .filter(form_id=form_id)
+                    .first()
+                )
+    
+                doc_detail = (
+                    DragonFruitKishanAvedanDocAndDetail.objects
+                    .filter(form_id=form_id)
+                    .first()
+                )
+    
+                if not personal and not doc_detail:
+                    not_found_form_ids.append(form_id)
+                    continue
+    
+                # Delete document details first
+                if doc_detail:
+                    doc_detail.delete()
+    
+                # Delete personal details
+                if personal:
+                    personal.delete()
+    
+                deleted_form_ids.append(form_id)
+    
+        return Response(
+            {
+                "message": "Dragon Fruit Kisan applications deleted successfully.",
+                "deleted_form_ids": deleted_form_ids,
+                "not_found_form_ids": not_found_form_ids,
+                "deleted_count": len(deleted_form_ids)
+            },
+            status=status.HTTP_200_OK
+        )
+    # ==========================================================
+# PUT
+# ==========================================================
+
+    def put(self, request):
+    
+        form_id = request.data.get("form_id")
+    
+        if not form_id:
+            return Response(
+                {
+                    "error": "form_id is required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+    
+        personal = DragonFruitKishanAvedan.objects.filter(
+            form_id=form_id
+        ).first()
+    
+        if not personal:
+            return Response(
+                {
+                    "error": "Dragon Fruit Kisan application not found."
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+    
+        doc_detail = DragonFruitKishanAvedanDocAndDetail.objects.filter(
+            form_id=form_id
+        ).first()
+    
+        # Safety for old records
+        if not doc_detail:
+            doc_detail = DragonFruitKishanAvedanDocAndDetail.objects.create(
+                form_id=form_id
+            )
+    
+        with transaction.atomic():
+    
+            # --------------------------------------------------
+            # UPDATE PERSONAL DETAILS
+            # --------------------------------------------------
+    
+            personal_serializer = DragonFruitKishanAvedanSerializer(
+                personal,
+                data=request.data,
+                partial=True
+            )
+    
+            personal_serializer.is_valid(
+                raise_exception=True
+            )
+    
+            personal_serializer.save()
+    
+            # --------------------------------------------------
+            # UPDATE DOCUMENT DETAILS
+            # --------------------------------------------------
+    
+            doc_serializer = DragonFruitKishanAvedanDocAndDetailSerializer(
+                doc_detail,
+                data=request.data,
+                partial=True
+            )
+    
+            doc_serializer.is_valid(
+                raise_exception=True
+            )
+    
+            doc_serializer.save()
+    
+        return Response(
+            {
+                "message": "Dragon Fruit Kisan application updated successfully.",
+                "form_id": form_id,
+    
+                "personal_details":
+                    personal_serializer.data,
+    
+                "document_details":
+                    doc_serializer.data
+            },
+            status=status.HTTP_200_OK
+        )
+        
+        
+
+from .models import (
+    KiwiKishanAvedan,
+    KiwiKishanAvedanDocAndDetail
+)
+
+from .serializers import (
+    KiwiKishanAvedanSerializer,
+    KiwiKishanAvedanDocAndDetailSerializer
+)
+
+
+class KiwiKishanAvedanAPIView(APIView):
+
+    # ==========================================================
+    # POST
+    # ==========================================================
+
+    def post(self, request):
+
+        farmer_name = request.data.get("farmer_name")
+        mobile = request.data.get("mobile")
+        center_name = request.data.get("center_name")
+
+        if not farmer_name or not mobile or not center_name:
+            return Response(
+                {
+                    "error": "farmer_name, mobile, and center_name are required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        with transaction.atomic():
+
+            personal = KiwiKishanAvedan.objects.create(
+                farmer_name=farmer_name,
+                mobile=mobile,
+                center_name=center_name
+            )
+
+            doc = KiwiKishanAvedanDocAndDetail.objects.create(
+                form_id=personal.form_id
+            )
+
+        return Response(
+            {
+                "message": "Kiwi Kisan application created successfully.",
+                "form_id": personal.form_id,
+
+                "personal_details": {
+                    "form_id": personal.form_id,
+                    "farmer_name": personal.farmer_name,
+                    "mobile": personal.mobile,
+                    "aadhaar": personal.aadhaar,
+                    "center_name": personal.center_name
+                },
+
+                "document_details": {
+                    "form_id": doc.form_id
+                }
+            },
+            status=status.HTTP_201_CREATED
+        )
+
+    # ==========================================================
+    # GET
+    # ==========================================================
+
+    def get(self, request):
+
+        center_name = request.query_params.get("center_name")
+
+        # ======================================================
+        # GET BY CENTER NAME
+        # ======================================================
+
+        if center_name:
+
+            personal_records = (
+                KiwiKishanAvedan.objects
+                .filter(center_name=center_name)
+                .order_by("-id")
+            )
+
+            if not personal_records.exists():
+                return Response(
+                    {
+                        "error": "Kiwi Kisan application not found."
+                    },
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            response_data = []
+
+            for personal in personal_records:
+
+                doc_detail = (
+                    KiwiKishanAvedanDocAndDetail.objects
+                    .filter(form_id=personal.form_id)
+                    .first()
+                )
+
+                response_data.append(
+                    {
+                        "form_id": personal.form_id,
+
+                        "personal_details":
+                            KiwiKishanAvedanSerializer(
+                                personal
+                            ).data,
+
+                        "document_details":
+                            KiwiKishanAvedanDocAndDetailSerializer(
+                                doc_detail
+                            ).data if doc_detail else None
+                    }
+                )
+
+            return Response(
+                {
+                    "center_name": center_name,
+                    "data": response_data
+                },
+                status=status.HTTP_200_OK
+            )
+
+        # ======================================================
+        # GET ALL
+        # ======================================================
+
+        personal_records = (
+            KiwiKishanAvedan.objects
+            .all()
+            .order_by("-id")
+        )
+
+        response_data = []
+
+        for personal in personal_records:
+
+            doc_detail = (
+                KiwiKishanAvedanDocAndDetail.objects
+                .filter(form_id=personal.form_id)
+                .first()
+            )
+
+            response_data.append(
+                {
+                    "form_id": personal.form_id,
+
+                    "personal_details":
+                        KiwiKishanAvedanSerializer(
+                            personal
+                        ).data,
+
+                    "document_details":
+                        KiwiKishanAvedanDocAndDetailSerializer(
+                            doc_detail
+                        ).data if doc_detail else None
+                }
+            )
+
+        return Response(
+            response_data,
+            status=status.HTTP_200_OK
+        )
+
+    # ==========================================================
+    # DELETE - MULTIPLE
+    # ==========================================================
+
+    def delete(self, request):
+
+        form_ids = request.data.get("form_ids")
+
+        if not form_ids:
+            return Response(
+                {
+                    "error": "form_ids is required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not isinstance(form_ids, list):
+            return Response(
+                {
+                    "error": "form_ids must be a list."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        deleted_form_ids = []
+        not_found_form_ids = []
+
+        with transaction.atomic():
+
+            for form_id in form_ids:
+
+                personal = (
+                    KiwiKishanAvedan.objects
+                    .filter(form_id=form_id)
+                    .first()
+                )
+
+                doc_detail = (
+                    KiwiKishanAvedanDocAndDetail.objects
+                    .filter(form_id=form_id)
+                    .first()
+                )
+
+                if not personal and not doc_detail:
+                    not_found_form_ids.append(form_id)
+                    continue
+
+                # Delete document details first
+                if doc_detail:
+                    doc_detail.delete()
+
+                # Delete personal details
+                if personal:
+                    personal.delete()
+
+                deleted_form_ids.append(form_id)
+
+        return Response(
+            {
+                "message": "Kiwi Kisan applications deleted successfully.",
+                "deleted_form_ids": deleted_form_ids,
+                "not_found_form_ids": not_found_form_ids,
+                "deleted_count": len(deleted_form_ids)
+            },
+            status=status.HTTP_200_OK
+        )
+
+    # ==========================================================
+    # PUT
+    # ==========================================================
+
+    def put(self, request):
+
+        form_id = request.data.get("form_id")
+
+        if not form_id:
+            return Response(
+                {
+                    "error": "form_id is required."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        personal = (
+            KiwiKishanAvedan.objects
+            .filter(form_id=form_id)
+            .first()
+        )
+
+        if not personal:
+            return Response(
+                {
+                    "error": "Kiwi Kisan application not found."
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        doc_detail = (
+            KiwiKishanAvedanDocAndDetail.objects
+            .filter(form_id=form_id)
+            .first()
+        )
+
+        # Safety for old records
+        if not doc_detail:
+            doc_detail = (
+                KiwiKishanAvedanDocAndDetail.objects.create(
+                    form_id=form_id
+                )
+            )
+
+        with transaction.atomic():
+
+            # --------------------------------------------------
+            # UPDATE PERSONAL DETAILS
+            # --------------------------------------------------
+
+            personal_serializer = KiwiKishanAvedanSerializer(
+                personal,
+                data=request.data,
+                partial=True
+            )
+
+            personal_serializer.is_valid(
+                raise_exception=True
+            )
+
+            personal_serializer.save()
+
+            # --------------------------------------------------
+            # UPDATE DOCUMENT DETAILS
+            # --------------------------------------------------
+
+            doc_serializer = KiwiKishanAvedanDocAndDetailSerializer(
+                doc_detail,
+                data=request.data,
+                partial=True
+            )
+
+            doc_serializer.is_valid(
+                raise_exception=True
+            )
+
+            doc_serializer.save()
+
+        return Response(
+            {
+                "message": "Kiwi Kisan application updated successfully.",
+                "form_id": form_id,
+
+                "personal_details":
+                    personal_serializer.data,
+
+                "document_details":
+                    doc_serializer.data
+            },
+            status=status.HTTP_200_OK
+        )
+from .models import (
+    KishanBeejHectareEquivalentCost,
+    BeejAvantan,
+    BeejVitaran,
+)
+
+from .serializers import (
+    KishanBeejHectareEquivalentCostSerializer,
+    BeejAvantanSerializer,
+    BeejVitaranSerializer,
+)       
+class KishanBeejHectareEquivalentCostAPIView(APIView):
+
+    def get(self, request):
+        queryset = KishanBeejHectareEquivalentCost.objects.all()
+
+        center_name = request.query_params.get("center_name")
+        seed_variety_name = request.query_params.get("seed_variety_name")
+        scheme_name = request.query_params.get("scheme_name")
+
+        if center_name:
+            queryset = queryset.filter(center_name__iexact=center_name)
+
+        if seed_variety_name:
+            queryset = queryset.filter(
+                seed_variety_name__iexact=seed_variety_name
+            )
+
+        if scheme_name:
+            queryset = queryset.filter(scheme_name__iexact=scheme_name)
+
+        serializer = KishanBeejHectareEquivalentCostSerializer(
+            queryset, many=True
+        )
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        serializer = KishanBeejHectareEquivalentCostSerializer(
+            data=request.data
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(
+                serializer.data,
+                status=status.HTTP_201_CREATED
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    def put(self, request):
+        record_id = request.data.get("id")
+
+        if not record_id:
+            return Response(
+                {"error": "id is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            instance = KishanBeejHectareEquivalentCost.objects.get(
+                id=record_id
+            )
+        except KishanBeejHectareEquivalentCost.DoesNotExist:
+            return Response(
+                {"error": "Kishan Beej record not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = KishanBeejHectareEquivalentCostSerializer(
+            instance,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(
+                serializer.data,
+                status=status.HTTP_200_OK
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    def delete(self, request):
+        ids = request.data.get("ids", [])
+
+        if not isinstance(ids, list) or not ids:
+            return Response(
+                {"error": "Provide a non-empty ids list"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        deleted_count, _ = (
+            KishanBeejHectareEquivalentCost.objects
+            .filter(id__in=ids)
+            .delete()
+        )
+
+        return Response(
+            {
+                "message": "Kishan Beej records deleted",
+                "deleted_count": deleted_count
+            },
+            status=status.HTTP_200_OK
+        )
+        
+class BeejAvantanAPIView(APIView):
+
+    def get(self, request):
+        queryset = BeejAvantan.objects.all()
+
+        center_name = request.query_params.get("center_name")
+        seed_variety_name = request.query_params.get("seed_variety_name")
+        financial_year = request.query_params.get("financial_year")
+        scheme_name = request.query_params.get("scheme_name")
+
+        if center_name:
+            queryset = queryset.filter(center_name__iexact=center_name)
+
+        if seed_variety_name:
+            queryset = queryset.filter(
+                seed_variety_name__iexact=seed_variety_name
+            )
+
+        if financial_year:
+            queryset = queryset.filter(financial_year=financial_year)
+
+        if scheme_name:
+            queryset = queryset.filter(scheme_name__iexact=scheme_name)
+
+        serializer = BeejAvantanSerializer(queryset, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        serializer = BeejAvantanSerializer(data=request.data)
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(
+                serializer.data,
+                status=status.HTTP_201_CREATED
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    def put(self, request):
+        record_id = request.data.get("id")
+
+        if not record_id:
+            return Response(
+                {"error": "id is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            instance = BeejAvantan.objects.get(id=record_id)
+        except BeejAvantan.DoesNotExist:
+            return Response(
+                {"error": "Beej Avantan record not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = BeejAvantanSerializer(
+            instance,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(
+                serializer.data,
+                status=status.HTTP_200_OK
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    def delete(self, request):
+        ids = request.data.get("ids", [])
+
+        if not isinstance(ids, list) or not ids:
+            return Response(
+                {"error": "Provide a non-empty ids list"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        deleted_count, _ = BeejAvantan.objects.filter(
+            id__in=ids
+        ).delete()
+
+        return Response(
+            {
+                "message": "Beej Avantan records deleted",
+                "deleted_count": deleted_count
+            },
+            status=status.HTTP_200_OK
+        )
+        
+class BeejVitaranAPIView(APIView):
+
+    def get(self, request):
+        queryset = BeejVitaran.objects.all()
+
+        center_name = request.query_params.get("center_name")
+        seed_variety_name = request.query_params.get("seed_variety_name")
+        scheme_name = request.query_params.get("scheme_name")
+        farmer_name = request.query_params.get("farmer_name")
+        distribution_date = request.query_params.get("distribution_date")
+
+        if center_name:
+            queryset = queryset.filter(
+                center_name__iexact=center_name
+            )
+
+        if seed_variety_name:
+            queryset = queryset.filter(
+                seed_variety_name__iexact=seed_variety_name
+            )
+
+        if scheme_name:
+            queryset = queryset.filter(scheme_name__iexact=scheme_name)
+
+        if farmer_name:
+            queryset = queryset.filter(farmer_name__icontains=farmer_name)
+
+        if distribution_date:
+            queryset = queryset.filter(
+                distribution_date=distribution_date
+            )
+
+        serializer = BeejVitaranSerializer(queryset, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        serializer = BeejVitaranSerializer(data=request.data)
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(
+                serializer.data,
+                status=status.HTTP_201_CREATED
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    def put(self, request):
+        record_id = request.data.get("id")
+
+        if not record_id:
+            return Response(
+                {"error": "id is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            instance = BeejVitaran.objects.get(id=record_id)
+        except BeejVitaran.DoesNotExist:
+            return Response(
+                {"error": "Beej Vitaran record not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = BeejVitaranSerializer(
+            instance,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(
+                serializer.data,
+                status=status.HTTP_200_OK
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    def delete(self, request):
+        ids = request.data.get("ids", [])
+
+        if not isinstance(ids, list) or not ids:
+            return Response(
+                {"error": "Provide a non-empty ids list"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        deleted_count, _ = BeejVitaran.objects.filter(
+            id__in=ids
+        ).delete()
+
+        return Response(
+            {
+                "message": "Beej Vitaran records deleted",
+                "deleted_count": deleted_count
+            },
+            status=status.HTTP_200_OK
+        )
+        
+class CenterListAPIView(APIView):
+
+    def get(self, request):
+        centers = (
+            VikasKhandVidhanSabha.objects
+            .values_list("center_name", flat=True)
+            .distinct()
+            .order_by("center_name")
+        )
+
+        return Response({
+            "success": True,
+            "centers": list(centers)
+        }, status=status.HTTP_200_OK)
+        
+from .models import BeejYojan
+from .serializers import BeejYojanSerializer
+
+
+class BeejYojanAPIView(APIView):
+
+    def get(self, request):
+        queryset = BeejYojan.objects.all()
+
+        scheme_name = request.query_params.get("scheme_name")
+
+        if scheme_name:
+            queryset = queryset.filter(
+                scheme_name__icontains=scheme_name
+            )
+
+        serializer = BeejYojanSerializer(queryset, many=True)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+
+    def post(self, request):
+        serializer = BeejYojanSerializer(data=request.data)
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(
+                serializer.data,
+                status=status.HTTP_201_CREATED
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    def put(self, request):
+        record_id = request.data.get("id")
+
+        if not record_id:
+            return Response(
+                {"error": "id is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            instance = BeejYojan.objects.get(id=record_id)
+        except BeejYojan.DoesNotExist:
+            return Response(
+                {"error": "Beej Yojan record not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = BeejYojanSerializer(
+            instance,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(
+                serializer.data,
+                status=status.HTTP_200_OK
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    def delete(self, request):
+        ids = request.data.get("ids", [])
+
+        if not isinstance(ids, list) or not ids:
+            return Response(
+                {"error": "Provide a non-empty ids list"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        deleted_count, _ = BeejYojan.objects.filter(
+            id__in=ids
+        ).delete()
+
+        return Response(
+            {
+                "message": "Beej Yojan records deleted",
+                "deleted_count": deleted_count
+            },
+            status=status.HTTP_200_OK
+        )
+class TrainingAPIView(APIView):
+
+    def get(self, request):
+
+        queryset = Training.objects.all().order_by("-id")
+
+        centre_name = request.query_params.get("centre_name")
+        farmer_name = request.query_params.get("farmer_name")
+        subject = request.query_params.get("subject")
+        month = request.query_params.get("month")
+        mobile_number = request.query_params.get("mobile_number")
+
+        if centre_name:
+            queryset = queryset.filter(centre_name__iexact=centre_name)
+
+        if farmer_name:
+            queryset = queryset.filter(farmer_name__icontains=farmer_name)
+
+        if subject:
+            queryset = queryset.filter(subject__iexact=subject)
+
+        if month:
+            queryset = queryset.filter(month__iexact=month)
+
+        if mobile_number:
+            queryset = queryset.filter(mobile_number=mobile_number)
+
+        serializer = TrainingSerializer(queryset, many=True)
+
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+
+        serializer = TrainingSerializer(data=request.data)
+
+        if serializer.is_valid():
+            serializer.save()
+
+            return Response(
+                serializer.data,
+                status=status.HTTP_201_CREATED
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    def put(self, request):
+
+        record_id = request.data.get("id")
+
+        if not record_id:
+            return Response(
+                {"error": "id is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            instance = Training.objects.get(id=record_id)
+
+        except Training.DoesNotExist:
+            return Response(
+                {"error": "Training record not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = TrainingSerializer(
+            instance,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+
+            return Response(
+                serializer.data,
+                status=status.HTTP_200_OK
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    def delete(self, request):
+
+        ids = request.data.get("ids", [])
+
+        if not isinstance(ids, list) or not ids:
+            return Response(
+                {"error": "Provide a non-empty ids list"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        deleted_count, _ = Training.objects.filter(
+            id__in=ids
+        ).delete()
+
+        return Response(
+            {
+                "message": "Training records deleted successfully",
+                "deleted_count": deleted_count
+            },
+            status=status.HTTP_200_OK
+        )
+

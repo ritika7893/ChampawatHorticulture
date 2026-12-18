@@ -1,35 +1,21 @@
 from django.urls import path
-from .views import FencingKisanDetailsAPIView,BillingReportComponentPagenoAPIView,VarietyDetailAPIView,UdyanCropStandardDetailAPIView,UdyanBillDetailAPIView,UdyanBillAPIView,UdyanCropStandardAPIView,DownloadMultipleReceiptsAPIView,UpdateBillingReportAPIView,BillingItemBulkUpload, BillingItemList,BillingReportList,NurseryPhysicalAPIView,NurseryPhysicalRecipientAPIView,RegUserPasswordUpdateAPIView,NurseryFinancialAPIView,BillingFormFilterAPIView,reguser_list,DemandGenerationAPIView,DemandByCenterAPIView,LoginAPIView,GetVikasKhandByCenterAPIView, UpdateBillingItemQuantity,CenterComponentDetailListAPIView,SchemeCreateAPIView,ComponentInvestmentCreateAPIView,BeneficiaryRegistrationAPIView,get_bank_details
-from .views import CenterLinkAPIView, CenterLinkDetailAPIView,CenterLinkDetailCenterAPIView
+from .views import TrainingAPIView,CentreListAPIView,FencingLandDetailsAPIView,FencingKisanDetailsAPIView,BillingReportComponentPagenoAPIView,UdyanCropStandardDetailAPIView,UdyanBillDetailAPIView,UdyanBillAPIView,UdyanCropStandardAPIView,DownloadMultipleReceiptsAPIView,UpdateBillingReportAPIView,BillingItemBulkUpload, BillingItemList,BillingReportList,NurseryPhysicalAPIView,NurseryPhysicalRecipientAPIView,RegUserPasswordUpdateAPIView,NurseryFinancialAPIView,BillingFormFilterAPIView,reguser_list,DemandGenerationAPIView,DemandByCenterAPIView,LoginAPIView,GetVikasKhandByCenterAPIView, UpdateBillingItemQuantity,CenterComponentDetailListAPIView,SchemeCreateAPIView,ComponentInvestmentCreateAPIView,BeneficiaryRegistrationAPIView,get_bank_details
+from .views import KiwiKishanAvedanAPIView,DragonFruitKishanAvedanAPIView,CenterLinkAPIView, CenterLinkDetailAPIView,CenterLinkDetailCenterAPIView
 from .views import (
-    SalaryAttendanceReportAPIView,MonthAttendanceReportListAPIView,MonthAttendanceReportDetailAPIView,
-    SalaryAttendanceReportDetailAPIView
+    SalaryAttendanceReportAPIView,MonthAttendanceReportListAPIView,MonthAttendanceReportDetailAPIView,CenterListAPIView,
+    SalaryAttendanceReportDetailAPIView,BeejYojanAPIView,
 )
+from .views import (
+    KishanBeejHectareEquivalentCostAPIView,
+    BeejAvantanAPIView,
+    BeejVitaranAPIView,
+)
+
 from .views import (YojanaBudgetReportAPIView,
-    DragonApplicationAPIView,
-    DragonPersonalDetailsUpdateAPIView,
-    DragonPlanLandBankUpdateAPIView,
-    DragonApplicationDocumentsUpdateAPIView,
+    
 )
-from .views import AllKisanApplicationsAPIView,KiwiApplicationAPIView, KiwiPersonalDetailsUpdateAPIView, KiwiPlanLandBankUpdateAPIView, KiwiApplicationDocumentsUpdateAPIView
-from .views import (BootstrapAPIView,
-        MasterSettingAPIView,
-    
-        CentreListAPIView,
-        VarietyListAPIView,
-    
-        StandardListAPIView,
-        StandardDetailAPIView,
-    
-        PurchaseListCreateAPIView,
-        PurchaseDetailAPIView,
-    
-        AllocationListCreateAPIView,
-        AllocationDetailAPIView,
-    
-        DistributionListCreateAPIView,
-        DistributionDetailAPIView,
-    )
+from .views import VermicompostKisanDetailsAPIView
+
 from .views import (
     LibraryCategoryListCreateView,
     LibraryCategoryDetailView,
@@ -37,12 +23,7 @@ from .views import (
     LibraryDocumentDetailView,MonthReportListAPIView,MonthReportDetailAPIView,
 )
 
-from .views import (
-    KisanApplicationAPIView,
-    KisanPersonalLandDetailsUpdateAPIView,
-    KisanPlanTechnicalBankUpdateAPIView,
-    KisanApplicationDocumentsUpdateAPIView,
-)
+
 
 urlpatterns = [
     path("billing-items/", BillingItemList.as_view(), name="billing-items"),
@@ -76,30 +57,17 @@ urlpatterns = [
     # Bills
     path("udyan/bills/",UdyanBillAPIView.as_view(),name="udyan-bills",),
     path("udyan/bills/<int:pk>/",UdyanBillDetailAPIView.as_view(),name="udyan-bill-detail",),
-    path("kishanbeej/bootstrap/",BootstrapAPIView.as_view(),name="kishan-beej-bootstrap",),
-    path("kishanbeej/master/",MasterSettingAPIView.as_view(),name="kishan-beej-master",),
+    
     path("centres/",CentreListAPIView.as_view(),name="kishan-beej-centres",),
     path("kishanbeej/centres/",CentreListAPIView.as_view(),name="kishan-beej-centres",),
-    path("kishanbeej/varieties/",VarietyListAPIView.as_view(),name="kishan-beej-varieties",), 
-    path("kishanbeej/varieties/<int:pk>/",VarietyDetailAPIView.as_view(),name="kishan-beej-varieties",),
-    path("kishanbeej/standards/",StandardListAPIView.as_view(),name="kishan-beej-standards",),
-    path("kishanbeej/standards/<int:pk>/",StandardDetailAPIView.as_view(),name="kishan-beej-standard-detail",),
-    path("kishanbeej/purchases/",PurchaseListCreateAPIView.as_view(),name="kishan-beej-purchases",),
-    path("kishanbeej/purchases/<int:pk>/",PurchaseDetailAPIView.as_view(),name="kishan-beej-purchase-detail",),
-    path("kishanbeej/allocations/",AllocationListCreateAPIView.as_view(),name="kishan-beej-allocations",),
-    path("kishanbeej/allocations/<int:pk>/",AllocationDetailAPIView.as_view(),name="kishan-beej-allocation-detail",),
-    path("kishanbeej/distributions/",DistributionListCreateAPIView.as_view(),name="kishan-beej-distributions",),
-    path("kishanbeej/distributions/<int:pk>/",DistributionDetailAPIView.as_view(),name="kishan-beej-distribution-detail",),
+   
     path("library/categories/",LibraryCategoryListCreateView.as_view(),name="library-categories"),
     path("library/categories/<int:pk>/",LibraryCategoryDetailView.as_view(),name="library-category-detail"),
     path("library/documents/",LibraryDocumentListCreateView.as_view(),name="library-documents"),
     path("library/documents/<int:pk>/",LibraryDocumentDetailView.as_view(),name="library-document-detail"),
     path("month-reports/",MonthReportListAPIView.as_view(),name="month-report-list"),
     path("month-reports/<int:pk>/",MonthReportDetailAPIView.as_view(),name="month-report-detail"),
-    path("kisan-application/", KisanApplicationAPIView.as_view(), name="kisan-application"),
-    path("kisan-personal-land-update/", KisanPersonalLandDetailsUpdateAPIView.as_view(), name="kisan-personal-land-update"),
-    path("kisan-plan-technical-bank-update/", KisanPlanTechnicalBankUpdateAPIView.as_view(), name="kisan-plan-technical-bank-update"),
-    path("kisan-application-documents-update/", KisanApplicationDocumentsUpdateAPIView.as_view(), name="kisan-application-documents-update"),
+    
     path("center-links/",CenterLinkAPIView.as_view(),name="center-links"),
     path("center-links/<int:pk>/",CenterLinkDetailAPIView.as_view(),name="center-link-detail"),
     path("center-link-details/",CenterLinkDetailAPIView.as_view(),name="center-link-details"),
@@ -109,18 +77,27 @@ urlpatterns = [
     path("salary-attendance-reports/<int:pk>/",SalaryAttendanceReportDetailAPIView.as_view(),name="salary-attendance-report-detail"),
     path("month-attendance-reports/",MonthAttendanceReportListAPIView.as_view(),name="month-attendance-reports"),
     path("month-attendance-reports/<int:pk>/",MonthAttendanceReportDetailAPIView.as_view(),name="month-attendance-report-detail"),
-    path("kiwi-application/", KiwiApplicationAPIView.as_view(), name="kiwi-application"),
-    path("kiwi-personal-details-update/", KiwiPersonalDetailsUpdateAPIView.as_view(), name="kiwi-personal-details-update"),
-    path("kiwi-plan-land-bank-update/", KiwiPlanLandBankUpdateAPIView.as_view(), name="kiwi-plan-land-bank-update"),
-    path("kiwi-application-documents-update/", KiwiApplicationDocumentsUpdateAPIView.as_view(), name="kiwi-application-documents-update"),
-    path("dragon-application/", DragonApplicationAPIView.as_view(), name="dragon-application"),
-    path("dragon-personal-details-update/", DragonPersonalDetailsUpdateAPIView.as_view(), name="dragon-personal-details-update"),
-    path("dragon-plan-land-bank-update/", DragonPlanLandBankUpdateAPIView.as_view(), name="dragon-plan-land-bank-update"),
-    path("dragon-application-documents-update/", DragonApplicationDocumentsUpdateAPIView.as_view(), name="dragon-application-documents-update"),
-    path("all-kisan-applications/",AllKisanApplicationsAPIView.as_view(),name="all-kisan-applications"),
+    
     path("billing-report-component-pageno/",BillingReportComponentPagenoAPIView.as_view()),
     path("billing-report-component-pageno/<int:pk>/",BillingReportComponentPagenoAPIView.as_view()),
     path("fencing-kisan/",FencingKisanDetailsAPIView.as_view(),name="fencing-kisan"),
     path("yojana-budget-report/",YojanaBudgetReportAPIView.as_view(),name="yojana-budget-report"),
+    path("fencing-land-details/", FencingLandDetailsAPIView.as_view(),name="vermicompost-land-details"),
+    path("vermicompost-kisan/",VermicompostKisanDetailsAPIView.as_view(),name="vermicompost-kisan"),
+    path("dragon-fruit-kisan/",DragonFruitKishanAvedanAPIView.as_view(),name="dragon-fruit-kisan"),
+    path("kiwi-kishan-avedan/",KiwiKishanAvedanAPIView.as_view(),name="kiwi-kishan-avedan"),
+    path("kishan-beej-manak/",KishanBeejHectareEquivalentCostAPIView.as_view(),name="kishan-beej-manak"),
+    path("kishan-beej-avantan/",BeejAvantanAPIView.as_view(),name="beej-avantan"),
+    path("kishan-beej-vitaran/",BeejVitaranAPIView.as_view(),name="beej-vitaran"),
+    path("centers-dho/", CenterListAPIView.as_view(), name="center-list"),
+     path(
+        "beej-yojan/",
+        BeejYojanAPIView.as_view(),
+        name="beej-yojan"
+    ),
+
+
+
+    path("training/",TrainingAPIView.as_view(),name="training"),
 ]
 

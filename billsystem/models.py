@@ -4,7 +4,7 @@ import json
 # Create your models here.
 from decimal import Decimal
 from django.core.serializers.json import DjangoJSONEncoder
-
+from django.db import transaction
 class BillingItem(models.Model):
     bill_id = models.CharField(max_length=10, blank=True)
 
@@ -987,52 +987,6 @@ class UdyanBillItem(models.Model):
     def __str__(self):
         return f"{self.bill_id} - Item {self.item_number}"
         
-from decimal import Decimal
-
-from django.db import models
-from django.core.validators import MinValueValidator
-
-
-class BeejMasterSetting(models.Model):
-    financial_year = models.CharField(
-        max_length=20,
-        unique=True,
-        default="2026-27"
-    )
-
-    purchase_limit = models.DecimalField(
-        max_digits=14,
-        decimal_places=2,
-        default=250000
-    )
-
-    project_cost = models.DecimalField(
-        max_digits=14,
-        decimal_places=2,
-        default=60000
-    )
-
-    max_subsidy = models.DecimalField(
-        max_digits=14,
-        decimal_places=2,
-        default=30000
-    )
-
-    farmer_share = models.DecimalField(
-        max_digits=14,
-        decimal_places=2,
-        default=30000
-    )
-
-    updated_at = models.DateTimeField(
-        auto_now=True
-    )
-
-    class Meta:
-        ordering = ["financial_year"]
-
-    def __str__(self):
-        return self.financial_year
 
 
 class BeejCentre(models.Model):
@@ -1050,330 +1004,6 @@ class BeejCentre(models.Model):
 
     def __str__(self):
         return self.name
-
-
-class BeejVariety(models.Model):
-    name = models.CharField(
-        max_length=200,
-        unique=True
-    )
-
-    jati = models.CharField(
-        max_length=100,
-        default="सा0जाति"
-    )
-
-    default_rate = models.DecimalField(
-        max_digits=14,
-        decimal_places=2,
-        default=0
-    )
-
-    is_active = models.BooleanField(
-        default=True
-    )
-
-    class Meta:
-        ordering = ["id"]
-
-    def __str__(self):
-        return self.name
-
-
-class BeejStandard(models.Model):
-
-    variety = models.ForeignKey(BeejVariety, on_delete=models.CASCADE, related_name="standards")
-    item_label = models.CharField(max_length=255, default="खेत तैयारी + पौधशाला प्रबन्धन (कृषक अंश)")
-    item_unit = models.CharField(max_length=100, default="हैक्टेयर-तुल्य")
-    item_qty = models.DecimalField(max_digits=16, decimal_places=6, default=1)
-    item_rate = models.DecimalField(max_digits=14, decimal_places=2, default=8700)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-   
-
-
-    def __str__(self):
-        return self.variety.name
-
-
-class BeejPurchase(models.Model):
-
-    date = models.DateField()
-
-    variety = models.ForeignKey(
-        BeejVariety,
-        on_delete=models.PROTECT,
-        related_name="purchases"
-    )
-
-    supplier = models.CharField(
-        max_length=255,
-        blank=True,
-        default=""
-    )
-
-    qty_kg = models.DecimalField(
-        max_digits=16,
-        decimal_places=3,
-        validators=[
-            MinValueValidator(
-                Decimal("0.001")
-            )
-        ]
-    )
-
-    rate = models.DecimalField(
-        max_digits=14,
-        decimal_places=2,
-        validators=[
-            MinValueValidator(
-                Decimal("0.01")
-            )
-        ]
-    )
-
-    amount = models.DecimalField(
-        max_digits=16,
-        decimal_places=2,
-        default=0
-    )
-
-    ref = models.CharField(
-        max_length=255,
-        blank=True,
-        default=""
-    )
-
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
-
-    class Meta:
-        ordering = ["date", "id"]
-
-    def save(self, *args, **kwargs):
-        self.amount = (
-            self.qty_kg *
-            self.rate
-        )
-
-        super().save(
-            *args,
-            **kwargs
-        )
-
-
-class BeejAllocation(models.Model):
-
-    date = models.DateField()
-
-    centre = models.ForeignKey(
-        BeejCentre,
-        on_delete=models.PROTECT,
-        related_name="allocations"
-    )
-
-    variety = models.ForeignKey(
-        BeejVariety,
-        on_delete=models.PROTECT,
-        related_name="allocations"
-    )
-
-    qty_gm = models.DecimalField(
-        max_digits=16,
-        decimal_places=3,
-        validators=[
-            MinValueValidator(
-                Decimal("0.001")
-            )
-        ]
-    )
-
-    area = models.DecimalField(
-        max_digits=16,
-        decimal_places=6,
-        default=0
-    )
-
-    project_cost = models.DecimalField(
-        max_digits=16,
-        decimal_places=2,
-        default=0
-    )
-
-    subsidy = models.DecimalField(
-        max_digits=16,
-        decimal_places=2,
-        default=0
-    )
-
-    farmer_share = models.DecimalField(
-        max_digits=16,
-        decimal_places=2,
-        default=0
-    )
-
-    source = models.CharField(
-        max_length=255,
-        blank=True,
-        default=""
-    )
-
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
-
-    class Meta:
-        ordering = ["date", "id"]
-
-
-class BeejFarmerDistribution(models.Model):
-
-    date = models.DateField()
-
-    centre = models.ForeignKey(
-        BeejCentre,
-        on_delete=models.PROTECT,
-        related_name="distributions"
-    )
-
-    variety = models.ForeignKey(
-        BeejVariety,
-        on_delete=models.PROTECT,
-        related_name="distributions"
-    )
-
-    area = models.DecimalField(
-        max_digits=16,
-        decimal_places=6
-    )
-
-    name = models.CharField(
-        max_length=255
-    )
-
-    father = models.CharField(
-        max_length=255,
-        blank=True,
-        default=""
-    )
-
-    village = models.CharField(
-        max_length=255,
-        blank=True,
-        default=""
-    )
-
-    mobile = models.CharField(
-        max_length=30,
-        blank=True,
-        default=""
-    )
-
-    sign1 = models.CharField(
-        max_length=20,
-        default="नहीं"
-    )
-
-    sign2 = models.CharField(
-        max_length=20,
-        default="नहीं"
-    )
-
-    note = models.TextField(
-        blank=True,
-        default=""
-    )
-
-    seed_gm = models.DecimalField(
-        max_digits=16,
-        decimal_places=3,
-        default=0
-    )
-
-    total = models.DecimalField(
-        max_digits=16,
-        decimal_places=2,
-        default=0
-    )
-
-    subsidy = models.DecimalField(
-        max_digits=16,
-        decimal_places=2,
-        default=0
-    )
-
-    farmer = models.DecimalField(
-        max_digits=16,
-        decimal_places=2,
-        default=0
-    )
-
-    standard_snapshot = models.JSONField(
-        default=dict,
-        blank=True
-    )
-
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
-
-    class Meta:
-        ordering = ["date", "id"]
-
-
-class BeejFarmerDistributionItem(models.Model):
-
-    distribution = models.ForeignKey(
-        BeejFarmerDistribution,
-        on_delete=models.CASCADE,
-        related_name="items"
-    )
-
-    standard = models.ForeignKey(
-        BeejStandard,
-        on_delete=models.PROTECT,
-        related_name="distribution_items"
-    )
-
-    label = models.CharField(
-        max_length=255
-    )
-
-    unit = models.CharField(
-        max_length=100,
-        blank=True,
-        default=""
-    )
-
-    qty = models.DecimalField(
-        max_digits=16,
-        decimal_places=6,
-        default=0
-    )
-
-    rate = models.DecimalField(
-        max_digits=14,
-        decimal_places=2,
-        default=0
-    )
-
-    amount = models.DecimalField(
-        max_digits=16,
-        decimal_places=2,
-        default=0
-    )
-
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
-
-    class Meta:
-        ordering = ["id"]
-
-    def __str__(self):
-        return self.label
 
 
 
@@ -1408,145 +1038,7 @@ class MonthReport(models.Model):
         return f"{self.financial_year} - Month {self.month}"
         
         
-        
-from django.db import models, transaction
 
-
-# ============================================================
-# TABLE 1
-# PERSONAL + LAND + IRRIGATION + GEOGRAPHICAL DETAILS
-# ============================================================
-
-class KisanPersonalLandDetails(models.Model):
-
-    form_id = models.CharField(max_length=20,unique=True,editable=False)
-
-    center_name = models.CharField(max_length=100, blank=True, null=True)
-    plan = models.CharField(max_length=50, blank=True, null=True)
-    gender = models.CharField(max_length=10, blank=True, null=True)
-    fencing_material = models.CharField(max_length=100, blank=True, null=True)
-    subsidy_rate = models.CharField(max_length=100, blank=True, null=True)
-    
-    
-    name = models.CharField(max_length=100, blank=True, null=True)
-    father = models.CharField(max_length=100, blank=True, null=True)
-    village = models.CharField(max_length=100, blank=True, null=True)
-    post = models.CharField(max_length=100, blank=True, null=True)
-    block = models.CharField(max_length=100, blank=True, null=True)
-    dist = models.CharField(max_length=100,blank=True, null=True)
-    mob = models.CharField(max_length=15, blank=True, null=True)
-    aadhar = models.CharField(max_length=16,blank=True, null=True)
-    garden_card = models.CharField(max_length=50, blank=True, null=True)
-    plants = models.IntegerField(blank=True, null=True)
-    gender = models.CharField(max_length=10,blank=True, null=True)
-    category = models.CharField(max_length=20,blank=True, null=True)
-    farmer_category = models.CharField(max_length=20, blank=True, null=True)
-    irrigation = models.CharField(max_length=20, blank=True, null=True)
-    photo = models.ImageField(upload_to="kisan_applications/photos/", blank=True, null=True)
-    bank_name = models.CharField(max_length=255, blank=True, null=True)
-    branch = models.CharField(max_length=255, blank=True, null=True)
-    account = models.CharField(max_length=30, blank=True, null=True)
-    ifsc = models.CharField(max_length=20, blank=True, null=True)
-    farmer_details=models.JSONField(default=list, blank=True,null=True)
-    date = models.DateField(blank=True, null=True)
-    place = models.CharField(max_length=100, blank=True, null=True)
-    documents = models.JSONField(default=list, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-   
-
-   
-
-   
-    def save(self, *args, **kwargs):
-
-        is_new = self.pk is None
-
-        if is_new and not self.form_id:
-
-            last_record = (
-                KisanPersonalLandDetails.objects
-                .filter(form_id__startswith="FORM-")
-                .order_by("-id")
-                .first()
-            )
-
-            if last_record:
-                try:
-                    last_number = int(
-                        last_record.form_id.split("-")[1]
-                    )
-                except (ValueError, IndexError):
-                    last_number = 0
-            else:
-                last_number = 0
-
-            self.form_id = f"FORM-{last_number + 1:06d}"
-
-        with transaction.atomic():
-
-            super().save(*args, **kwargs)
-
-            # Create blank records in Table 2 and Table 3
-            # only when Table 1 is created for the first time.
-
-            if is_new:
-
-                KisanPlanTechnicalBankDetails.objects.get_or_create(
-                    form_id=self.form_id
-                )
-
-                KisanApplicationDocuments.objects.get_or_create(
-                    form_id=self.form_id
-                )
-
-    def __str__(self):
-        return f"{self.form_id} - {self.name or ''}"
-
-    class Meta:
-        db_table = "kisan_personal_land_details"
-
-
-
-
-class KisanPlanTechnicalBankDetails(models.Model):
-
-    form_id = models.CharField(max_length=20, unique=True)
-    total_land = models.DecimalField(max_digits=10, decimal_places=4, blank=True, null=True)
-    proposed_area = models.DecimalField(max_digits=10, decimal_places=4, blank=True, null=True)
-    latitude = models.DecimalField(max_digits=10, decimal_places=7, blank=True, null=True)
-    longitude = models.DecimalField(max_digits=10, decimal_places=7, blank=True, null=True)
-    
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return self.form_id
-
-    class Meta:
-        db_table = "kisan_plan_technical_bank_details"
-
-
-
-
-class KisanApplicationDocuments(models.Model):
-
-    form_id = models.CharField(max_length=20, unique=True)
-    execution = models.CharField(max_length=150, blank=True, null=True)
-    firm_name = models.CharField(max_length=255, blank=True, null=True)
-    technical_standard_accepted = models.BooleanField(default=False)
-    place = models.CharField(max_length=255, blank=True, null=True)
-    application_date = models.DateField(blank=True, null=True)
-    documents = models.JSONField(default=list, blank=True)
-    declaration_accepted = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return self.form_id
-
-    class Meta:
-        db_table = "kisan_application_documents"
         
 class CenterLink(models.Model):
     center_names = models.JSONField(default=list, blank=True)
@@ -1604,220 +1096,7 @@ class MonthAttendanceReport(models.Model):
         return f"{self.center_name} - {self.financial_year} - Month {self.month}"
         
         
-class KiwiPersonalDetails(models.Model):
-    form_id = models.CharField(max_length=30, unique=True)
 
-    name = models.CharField(max_length=150)
-    gender = models.CharField(max_length=20)
-    father = models.CharField(max_length=150)
-    udyan_card = models.CharField(max_length=100, blank=True, null=True)
-
-    village = models.CharField(max_length=150)
-    post = models.CharField(max_length=150, blank=True, null=True)
-    block = models.CharField(max_length=150)
-    district = models.CharField(max_length=150)
-
-    mobile = models.CharField(max_length=15)
-    aadhaar = models.CharField(max_length=20)
-    category = models.CharField(max_length=50)
-
-    photo = models.TextField(blank=True, null=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    def save(self, *args, **kwargs):
-
-        is_new = self.pk is None
-
-        if is_new and not self.form_id:
-
-            last_record = (
-                KiwiPersonalDetails.objects
-                .filter(form_id__startswith="FORM-")
-                .order_by("-id")
-                .first()
-            )
-
-            if last_record:
-                try:
-                    last_number = int(
-                        last_record.form_id.split("-")[1]
-                    )
-                except (ValueError, IndexError):
-                    last_number = 0
-            else:
-                last_number = 0
-
-            self.form_id = f"FORM-{last_number + 1:06d}"
-
-        with transaction.atomic():
-
-            super().save(*args, **kwargs)
-
-            if is_new:
-
-                KiwiPlanLandBankDetails.objects.get_or_create(
-                    form_id=self.form_id
-                )
-
-                KiwiApplicationDocuments.objects.get_or_create(
-                    form_id=self.form_id
-                )
-
-
-    class Meta:
-        db_table = "kiwi_personal_details"
-
-    def __str__(self):
-        return self.form_id
-        
-        
-class KiwiPlanLandBankDetails(models.Model):
-    form_id = models.CharField(max_length=30, unique=True)
-    total_land = models.DecimalField(max_digits=12, decimal_places=4, null=True, blank=True)
-    proposed_area = models.DecimalField(max_digits=12, decimal_places=4, null=True, blank=True)
-    latitude = models.DecimalField(max_digits=12, decimal_places=8, null=True, blank=True)
-    longitude = models.DecimalField(max_digits=12, decimal_places=8, null=True, blank=True)
-    irrigation = models.CharField(max_length=20, blank=True, null=True)
-    irr_source = models.JSONField(default=list, blank=True)
-    irr_other = models.CharField(max_length=200, blank=True, null=True)
-    altitude = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    road_dist = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    slope = models.CharField(max_length=50, blank=True, null=True)
-    soil = models.CharField(max_length=100, blank=True, null=True)
-    plan_scheme = models.CharField(max_length=100, blank=True, null=True)
-    cost_per_ha = models.CharField(max_length=50, blank=True, null=True)
-    plan_type = models.CharField(max_length=30, blank=True, null=True)
-    group_name = models.CharField(max_length=150, blank=True, null=True)
-    contribution = models.CharField(max_length=100, blank=True, null=True)
-    other_scheme = models.CharField(max_length=200, blank=True, null=True)
-    bank_name = models.CharField(max_length=150, blank=True, null=True)
-    branch = models.CharField(max_length=150, blank=True, null=True)
-    account = models.CharField(max_length=30, blank=True, null=True)
-    ifsc = models.CharField(max_length=20, blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = "kiwi_plan_land_bank_details"
-
-    def __str__(self):
-        return self.form_id
-        
-class KiwiApplicationDocuments(models.Model):
-    form_id = models.CharField(max_length=30, unique=True)
-    execution = models.CharField(max_length=100, blank=True, null=True)
-    firm_name = models.CharField(max_length=200, blank=True, null=True)
-    technical_standard_accepted = models.BooleanField(default=False)
-    place = models.CharField(max_length=150, blank=True, null=True)
-    application_date = models.DateField(null=True, blank=True)
-    documents = models.JSONField(default=list, blank=True)
-    declaration_accepted = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = "kiwi_application_documents"
-
-    def __str__(self):
-        return self.form_id
-        
-from django.db import models, transaction
-
-
-class DragonPersonalDetails(models.Model):
-    form_id = models.CharField(max_length=30, unique=True)
-    name = models.CharField(max_length=150)
-    gender = models.CharField(max_length=20)
-    father = models.CharField(max_length=150)
-    udyan_card = models.CharField(max_length=100, blank=True, null=True)
-    village = models.CharField(max_length=150)
-    post = models.CharField(max_length=150, blank=True, null=True)
-    block = models.CharField(max_length=150)
-    district = models.CharField(max_length=150)
-    mobile = models.CharField(max_length=15)
-    aadhaar = models.CharField(max_length=20)
-    category = models.CharField(max_length=50)
-    photo = models.TextField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def save(self, *args, **kwargs):
-        is_new = self.pk is None
-        if is_new and not self.form_id:
-            last_record = DragonPersonalDetails.objects.filter(form_id__startswith="FORM-").order_by("-id").first()
-            if last_record:
-                try:
-                    last_number = int(last_record.form_id.split("-")[1])
-                except (ValueError, IndexError):
-                    last_number = 0
-            else:
-                last_number = 0
-            self.form_id = f"FORM-{last_number + 1:06d}"
-
-        with transaction.atomic():
-            super().save(*args, **kwargs)
-            if is_new:
-                DragonPlanLandBankDetails.objects.get_or_create(form_id=self.form_id)
-                DragonApplicationDocuments.objects.get_or_create(form_id=self.form_id)
-
-    class Meta:
-        db_table = "dragon_personal_details"
-
-    def __str__(self):
-        return self.form_id
-
-
-class DragonPlanLandBankDetails(models.Model):
-    form_id = models.CharField(max_length=30, unique=True)
-    total_land = models.DecimalField(max_digits=12, decimal_places=4, null=True, blank=True)
-    proposed_area = models.DecimalField(max_digits=12, decimal_places=4, null=True, blank=True)
-    latitude = models.DecimalField(max_digits=12, decimal_places=8, null=True, blank=True)
-    longitude = models.DecimalField(max_digits=12, decimal_places=8, null=True, blank=True)
-    irrigation = models.CharField(max_length=20, blank=True, null=True)
-    irr_source = models.JSONField(default=list, blank=True)
-    irr_other = models.CharField(max_length=200, blank=True, null=True)
-    altitude = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    road_dist = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    slope = models.CharField(max_length=50, blank=True, null=True)
-    soil = models.CharField(max_length=100, blank=True, null=True)
-    plan_scheme = models.CharField(max_length=100, blank=True, null=True)
-    cost_per_ha = models.CharField(max_length=50, blank=True, null=True)
-    plan_type = models.CharField(max_length=30, blank=True, null=True)
-    group_name = models.CharField(max_length=150, blank=True, null=True)
-    contribution = models.CharField(max_length=100, blank=True, null=True)
-    other_scheme = models.CharField(max_length=200, blank=True, null=True)
-    bank_name = models.CharField(max_length=150, blank=True, null=True)
-    branch = models.CharField(max_length=150, blank=True, null=True)
-    account = models.CharField(max_length=30, blank=True, null=True)
-    ifsc = models.CharField(max_length=20, blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = "dragon_plan_land_bank_details"
-
-    def __str__(self):
-        return self.form_id
-
-
-class DragonApplicationDocuments(models.Model):
-    form_id = models.CharField(max_length=30, unique=True)
-    execution = models.CharField(max_length=100, blank=True, null=True)
-    firm_name = models.CharField(max_length=200, blank=True, null=True)
-    technical_standard_accepted = models.BooleanField(default=False)
-    place = models.CharField(max_length=150, blank=True, null=True)
-    application_date = models.DateField(null=True, blank=True)
-    documents = models.JSONField(default=list, blank=True)
-    declaration_accepted = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = "dragon_application_documents"
-
-    def __str__(self):
-        return self.form_id
         
         
 class FencingKisanPersonalDetails(models.Model):
@@ -1925,7 +1204,10 @@ class FencingExpenseDetails(models.Model):
     footing_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     labour_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     other_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    
+    measured_actual_length = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    site_verified_actual_length = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    direct_mb_amount = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    payable_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -1949,3 +1231,501 @@ class YojanaBudgetReport(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
         
+
+
+class VermicompostKisanPersonalDetails(models.Model):
+
+    form_id = models.CharField(max_length=20, unique=True, editable=False)
+    center_name = models.CharField(max_length=100, blank=True, null=True)
+    scheme_name = models.CharField(max_length=100, default="वर्मी कम्पोस्ट", blank=True, null=True)
+
+    full_name = models.CharField(max_length=100, blank=True, null=True)
+    father_name = models.CharField(max_length=100, blank=True, null=True)
+
+    village = models.CharField(max_length=100, blank=True, null=True)
+    post = models.CharField(max_length=100, blank=True, null=True)
+    tehsil = models.CharField(max_length=100, blank=True, null=True)
+    dist = models.CharField(max_length=100, blank=True, null=True)
+
+    horticulture_card = models.CharField(max_length=100, blank=True, null=True)
+    mob = models.CharField(max_length=15, blank=True, null=True)
+    aadhar = models.CharField(max_length=16, blank=True, null=True)
+    khasra = models.CharField(max_length=100, blank=True, null=True)
+    gender = models.CharField(max_length=20, blank=True, null=True)
+
+    proposed_area = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+
+    crop_details = models.JSONField(default=list, blank=True)
+
+    block = models.CharField(max_length=100, blank=True, null=True)
+    bank_name = models.CharField(max_length=255, blank=True, null=True)
+    branch = models.CharField(max_length=255, blank=True, null=True)
+    account = models.CharField(max_length=30, blank=True, null=True)
+    ifsc = models.CharField(max_length=20, blank=True, null=True)
+
+    place = models.CharField(max_length=100, blank=True, null=True)
+    date = models.DateField(blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        is_new = self.pk is None
+
+        if is_new and not self.form_id:
+            last_record = (
+                VermicompostKisanPersonalDetails.objects
+                .filter(form_id__startswith="VMC-")
+                .order_by("-id")
+                .first()
+            )
+
+            if last_record:
+                try:
+                    last_number = int(last_record.form_id.split("-")[1])
+                except (ValueError, IndexError):
+                    last_number = 0
+            else:
+                last_number = 0
+
+            self.form_id = f"VMC-{last_number + 1:06d}"
+
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+
+            if is_new:
+                VermicompostExpenseDetails.objects.get_or_create(
+                    form_id=self.form_id
+                )
+
+    def __str__(self):
+        return f"{self.form_id} - {self.full_name or ''}"
+
+    class Meta:
+        db_table = "vermicompost_kisan_personal_details"
+
+
+class VermicompostExpenseDetails(models.Model):
+    form_id = models.CharField(max_length=20, unique=True)
+    subsidy_rate = models.DecimalField(max_digits=5, decimal_places=2, blank=True, null=True)
+    standard_cost = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    maximum_subsidy = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    vermi_expenses = models.JSONField(default=list, blank=True)
+    mb_valuation_amount = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    anudan_date = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.form_id
+
+    class Meta:
+        db_table = "vermicompost_expense_details"
+        
+class FencingLandDetails(models.Model):
+    land_nali = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    area_hectare = models.DecimalField(max_digits=10, decimal_places=4, blank=True, null=True)
+    permissible_length = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    pillars = models.PositiveIntegerField(default=0)
+   
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return str(self.id)
+
+    class Meta:
+        db_table = "fencing_land_details"
+        
+        
+class DragonFruitKishanAvedan(models.Model):
+
+    form_id = models.CharField(max_length=50, unique=True, blank=True, null=True, editable=False)
+
+    farmer_name = models.CharField(max_length=200, blank=True, null=True)
+    father_husband_name = models.CharField(max_length=200, blank=True, null=True)
+    gender = models.CharField(max_length=50, blank=True, null=True)
+    udyan_card_no = models.CharField(max_length=100, blank=True, null=True)
+    mobile = models.CharField(max_length=15, blank=True, null=True)
+    aadhaar = models.CharField(max_length=12, blank=True, null=True)
+
+    district = models.CharField(max_length=150, blank=True, null=True)
+    block = models.CharField(max_length=150, blank=True, null=True)
+    center_name= models.CharField(max_length=200, blank=True, null=True)
+    village = models.CharField(max_length=200, blank=True, null=True)
+    post = models.CharField(max_length=200, blank=True, null=True)
+
+    farmer_type = models.CharField(max_length=200, blank=True, null=True)
+    remarks = models.TextField(blank=True, null=True)
+    land_work_details = models.JSONField(default=list, blank=True, null=True)
+
+    bank_holder_name = models.CharField(max_length=200, blank=True, null=True)
+    bank_name = models.CharField(max_length=200, blank=True, null=True)
+    bank_branch = models.CharField(max_length=200, blank=True, null=True)
+    bank_account_number = models.CharField(max_length=50, blank=True, null=True)
+    bank_ifsc = models.CharField(max_length=11, blank=True, null=True)
+    bank_account_type = models.CharField(max_length=30, blank=True, null=True)
+
+    bank_proof = models.FileField(upload_to="dragon_fruit_avedan/bank_proof/", blank=True, null=True)
+
+    work_mode = models.CharField(max_length=50, blank=True, null=True)
+    firm_name = models.CharField(max_length=255, blank=True, null=True)
+    firm_registration_no = models.CharField(max_length=100, blank=True, null=True)
+    work_remark = models.TextField(blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        if not self.form_id:
+            last_record = (
+                DragonFruitKishanAvedan.objects
+                .filter(form_id__startswith="DFK-")
+                .order_by("-id")
+                .first()
+            )
+
+            if last_record and last_record.form_id:
+                try:
+                    last_number = int(last_record.form_id.split("-")[1])
+                except (ValueError, IndexError):
+                    last_number = 0
+            else:
+                last_number = 0
+
+            self.form_id = f"DFK-{last_number + 1:06d}"
+
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.form_id or ""
+
+    class Meta:
+        db_table = "dragon_fruit_kishan_avedan"
+
+
+class DragonFruitKishanAvedanDocAndDetail(models.Model):
+
+    form_id = models.CharField(max_length=50, unique=True, blank=True, null=True)
+
+    land_record_khatauni = models.FileField(upload_to="dragon_fruit/documents/land_record/", blank=True, null=True)
+    aadhaar_identity = models.FileField(upload_to="dragon_fruit/documents/aadhaar/", blank=True, null=True)
+    horticulture_card = models.FileField(upload_to="dragon_fruit/documents/horticulture_card/", blank=True, null=True)
+    bank_passbook_cancelled_cheque = models.FileField(upload_to="dragon_fruit/documents/bank/", blank=True, null=True)
+    land_map_other_record = models.FileField(upload_to="dragon_fruit/documents/land_map/", blank=True, null=True)
+    other_document = models.FileField(upload_to="dragon_fruit/documents/other/", blank=True, null=True)
+
+    declaration_no_waterlogging = models.CharField(max_length=11, blank=True, null=True)
+    declaration_irrigation_available = models.CharField(max_length=11, blank=True, null=True)
+    declaration_previous_benefit = models.CharField(max_length=11, blank=True, null=True)
+    declaration_land_correct = models.CharField(max_length=11, blank=True, null=True)
+    declaration_inspection_consent = models.CharField(max_length=11, blank=True, null=True)
+    declaration_farmer_share = models.CharField(max_length=11, blank=True, null=True)
+
+    anudan_voucher = models.JSONField(default=list, blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, blank=True, null=True)
+
+    def __str__(self):
+        return self.form_id or ""
+
+    class Meta:
+        db_table = "dragon_fruit_kishan_avedan_doc_detail"
+        
+class KiwiKishanAvedan(models.Model):
+
+    form_id = models.CharField(max_length=50, unique=True, blank=True, null=True, editable=False)
+
+    farmer_name = models.CharField(max_length=200, blank=True, null=True)
+    father_husband_name = models.CharField(max_length=200, blank=True, null=True)
+    gender = models.CharField(max_length=50, blank=True, null=True)
+    udyan_card_no = models.CharField(max_length=100, blank=True, null=True)
+    mobile = models.CharField(max_length=15, blank=True, null=True)
+    aadhaar = models.CharField(max_length=12, blank=True, null=True)
+
+    district = models.CharField(max_length=150, blank=True, null=True)
+    block = models.CharField(max_length=150, blank=True, null=True)
+    center_name= models.CharField(max_length=200, blank=True, null=True)
+    village = models.CharField(max_length=200, blank=True, null=True)
+    post = models.CharField(max_length=200, blank=True, null=True)
+
+    farmer_type = models.CharField(max_length=200, blank=True, null=True)
+    remarks = models.TextField(blank=True, null=True)
+    land_work_details = models.JSONField(default=list, blank=True, null=True)
+
+    bank_holder_name = models.CharField(max_length=200, blank=True, null=True)
+    bank_name = models.CharField(max_length=200, blank=True, null=True)
+    bank_branch = models.CharField(max_length=200, blank=True, null=True)
+    bank_account_number = models.CharField(max_length=50, blank=True, null=True)
+    bank_ifsc = models.CharField(max_length=11, blank=True, null=True)
+    bank_account_type = models.CharField(max_length=30, blank=True, null=True)
+
+    bank_proof = models.FileField(upload_to="kiwi_avedan/bank_proof/", blank=True, null=True)
+
+    work_mode = models.CharField(max_length=50, blank=True, null=True)
+    firm_name = models.CharField(max_length=255, blank=True, null=True)
+    firm_registration_no = models.CharField(max_length=100, blank=True, null=True)
+    work_remark = models.TextField(blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        if not self.form_id:
+            last_record = (
+                KiwiKishanAvedan.objects
+                .filter(form_id__startswith="KIW-")
+                .order_by("-id")
+                .first()
+            )
+
+            if last_record and last_record.form_id:
+                try:
+                    last_number = int(last_record.form_id.split("-")[1])
+                except (ValueError, IndexError):
+                    last_number = 0
+            else:
+                last_number = 0
+
+            self.form_id = f"KIW-{last_number + 1:06d}"
+
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.form_id or ""
+
+    class Meta:
+        db_table = "kiwi_kishan_avedan"
+
+
+class KiwiKishanAvedanDocAndDetail(models.Model):
+
+    form_id = models.CharField(max_length=50, unique=True, blank=True, null=True)
+
+    land_record_khatauni = models.FileField(upload_to="kiwi/documents/land_record/", blank=True, null=True)
+    aadhaar_identity = models.FileField(upload_to="kiwi/documents/aadhaar/", blank=True, null=True)
+    horticulture_card = models.FileField(upload_to="kiwi/documents/horticulture_card/", blank=True, null=True)
+    bank_passbook_cancelled_cheque = models.FileField(upload_to="kiwi/documents/bank/", blank=True, null=True)
+    land_map_other_record = models.FileField(upload_to="kiwi/documents/land_map/", blank=True, null=True)
+    other_document = models.FileField(upload_to="kiwi/documents/other/", blank=True, null=True)
+
+    declaration_no_waterlogging = models.CharField(max_length=11, blank=True, null=True)
+    declaration_irrigation_available = models.CharField(max_length=11, blank=True, null=True)
+    declaration_previous_benefit = models.CharField(max_length=11, blank=True, null=True)
+    declaration_land_correct = models.CharField(max_length=11, blank=True, null=True)
+    declaration_inspection_consent = models.CharField(max_length=11, blank=True, null=True)
+    declaration_farmer_share = models.CharField(max_length=11, blank=True, null=True)
+
+    anudan_voucher = models.JSONField(default=list, blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, blank=True, null=True)
+
+    def __str__(self):
+        return self.form_id or ""
+
+    class Meta:
+        db_table = "kiwi_kishan_avedan_doc_detail"
+        
+        
+from django.db import models
+
+
+from django.db import models
+
+
+class KishanBeejHectareEquivalentCost(models.Model):
+    seed_variety_name = models.CharField(max_length=255)
+    caste_category = models.CharField(max_length=100)  # General / Scheduled Caste
+
+    approved_seed_rate_per_kg = models.DecimalField(max_digits=12, decimal_places=2)
+    seed_quantity_grams_per_hectare = models.DecimalField(max_digits=12, decimal_places=2)
+
+    hectare_equivalent_preparation_quantity = models.DecimalField(max_digits=12, decimal_places=2)
+    field_preparation_rate = models.DecimalField(max_digits=12, decimal_places=2)
+    field_preparation_amount = models.DecimalField(max_digits=12, decimal_places=2)
+
+    nursery_management_worker_quantity = models.DecimalField(max_digits=12, decimal_places=2)
+    nursery_management_rate = models.DecimalField(max_digits=12, decimal_places=2)
+    nursery_management_amount = models.DecimalField(max_digits=12, decimal_places=2)
+
+    total_field_preparation_nursery_management_farmer_share = models.DecimalField(
+        max_digits=12, decimal_places=2
+    )
+
+    seed_cost_subsidy_amount_per_hectare = models.DecimalField(
+        max_digits=12, decimal_places=2
+    )
+
+    cow_dung_compost_quantity_quintal_per_hectare = models.DecimalField(
+        max_digits=12, decimal_places=2
+    )
+    cow_dung_compost_rate = models.DecimalField(max_digits=12, decimal_places=2)
+    cow_dung_compost_farmer_share_per_hectare = models.DecimalField(
+        max_digits=12, decimal_places=2
+    )
+
+    planting_irrigation_staking_quantity = models.DecimalField(
+        max_digits=12, decimal_places=2
+    )
+    planting_irrigation_staking_rate = models.DecimalField(
+        max_digits=12, decimal_places=2
+    )
+    planting_irrigation_staking_farmer_share_per_hectare = models.DecimalField(
+        max_digits=12, decimal_places=2
+    )
+
+    total_project_cost_per_hectare = models.DecimalField(
+        max_digits=12, decimal_places=2
+    )
+    total_subsidy_amount_per_hectare = models.DecimalField(
+        max_digits=12, decimal_places=2
+    )
+    total_farmer_share_per_hectare = models.DecimalField(
+        max_digits=12, decimal_places=2
+    )
+
+    standard_check = models.CharField(max_length=255)
+    scheme_name = models.CharField(max_length=255)
+    
+
+    def __str__(self):
+        return self.seed_variety_name
+
+    class Meta:
+        db_table = "kishan_beej_hectare_equivalent_cost"
+        
+from django.db import models
+
+
+class BeejAvantan(models.Model):
+    center_name = models.CharField(max_length=150)
+    seed_variety_name = models.CharField(max_length=150)
+
+    approved_quantity = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0
+    )
+
+    financial_year = models.CharField(
+        max_length=10,
+        default="2026-27"
+    )
+
+    scheme_name = models.CharField(
+        max_length=255,
+        default="जिला योजना 2026-27"
+    )
+
+    standard_check = models.CharField(
+        max_length=100,
+        default="मेल खाता है"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "beej_avantan"
+        unique_together = (
+            "center_name",
+            "seed_variety_name",
+            "financial_year",
+            "scheme_name",
+        )
+
+    def __str__(self):
+        return f"{self.center_name} - {self.seed_variety_name}"
+        
+        
+class BeejVitaran(models.Model):
+    distribution_date = models.DateField()
+
+    center_name = models.CharField(max_length=150)
+    seed_variety_name = models.CharField(max_length=150)
+
+    farmer_name = models.CharField(max_length=150)
+    father_husband_name = models.CharField(max_length=150)
+
+    village = models.CharField(max_length=150)
+    area_hectare = models.DecimalField(max_digits=10, decimal_places=4)
+
+    # Automatically calculated fields
+    distributed_seed_quantity_grams = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0
+    )
+
+    field_preparation_nursery_management_farmer_share = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0
+    )
+
+    seed_cost_subsidy_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0
+    )
+
+    cow_dung_compost_farmer_share = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0
+    )
+
+    planting_irrigation_staking_farmer_share = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0
+    )
+
+    total_project_cost = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0
+    )
+
+    total_subsidy_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0
+    )
+
+    total_farmer_share = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0
+    )
+
+    allocation_limit_check = models.CharField(
+        max_length=100, default="सीमा के भीतर"
+    )
+
+    scheme_name = models.CharField(
+        max_length=255, default="जिला योजना 2026-27"
+    )
+
+    farmer_signature =  models.CharField(
+        max_length=255, default="जिला योजना 2026-27"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "beej_vitaran"
+
+    def __str__(self):
+        return f"{self.farmer_name} - {self.seed_variety_name}"
+        
+class BeejYojan(models.Model):
+    scheme_name = models.CharField(max_length=150)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    class Meta:
+        db_table = "beej_yojan"
+ 
+class Training(models.Model):
+
+    id = models.AutoField(primary_key=True)
+
+    subject = models.CharField(max_length=255)
+    month = models.CharField(max_length=20)
+    centre_name = models.CharField(max_length=255, blank=True, null=True)
+    mobile_number = models.CharField(max_length=15, blank=True, null=True)
+    address = models.TextField(blank=True, null=True)
+    farmer_name = models.CharField(max_length=255)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "training"  
